@@ -2,83 +2,97 @@
 <html lang="en">
 <head>
    <meta charset="UTF-8">
-   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
    <title>Brain Rot Central</title>
-  
-   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+   <meta name="description" content="Browse AI-generated meme captions, vote on what's funny, and upload your own images to generate new ones.">
+   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+   <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ff4d2e'/%3E%3Ctext x='32' y='43' font-family='Arial' font-weight='900' font-size='30' text-anchor='middle' fill='white'%3EBR%3C/text%3E%3C/svg%3E">
+
+   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.3/dist/umd/supabase.js"></script>
    <link rel="preconnect" href="https://fonts.googleapis.com">
    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-   <aside class="sidebar" id="sidebar" style="display:none;">
-      <div class="sidebar-title">Modes</div>
-      <button id="tab-grid" class="side-tab active" onclick="switchView('grid')">
-         <i class="fa-solid fa-table-cells-large"></i> Gallery <span class="tab-badge">Public</span>
-      </button>
-      <button id="tab-swipe" class="side-tab" onclick="switchView('swipe')">
-         <i class="fa-solid fa-hand-pointer"></i> Quick Vote <span class="tab-badge locked">Login</span>
-      </button>
-      <button id="tab-upload" class="side-tab" onclick="switchView('upload')">
-         <i class="fa-solid fa-upload"></i> Create <span class="tab-badge locked">Login</span>
-      </button>
-      <button id="tab-account" class="side-tab" onclick="switchView('account')">
-         <i class="fa-solid fa-user-gear"></i> Account
-      </button>
-      <button id="tab-discover" class="side-tab" onclick="switchView('discover')">
-         <i class="fa-solid fa-user-group"></i> Find Users
-      </button>
-      <button id="tab-communities" class="side-tab" onclick="switchView('communities')">
-         <i class="fa-solid fa-users"></i> Communities
-      </button>
-   </aside>
-   <button id="mobile-nav-toggle" class="mobile-nav-toggle" aria-label="Open menu" onclick="toggleMobileNav()">
-      <i class="fa-solid fa-bars"></i>
-   </button>
+   <a class="skip-link" href="#content-view">Skip to content</a>
 
-   <section class="home-hero" id="home-hero">
-      <div class="home-hero-inner">
-         <p class="home-kicker">Welcome</p>
-         <h1 class="home-title">Brain Rot Central</h1>
-         <p class="home-subtitle">Browse AI-generated meme captions, vote on what is funny, and upload your own images to generate new ones.</p>
-         <div class="home-cta-row">
-            <button class="browse-btn primary" onclick="goToFeed()">
-               Browse Captions
+   <header class="topbar" role="banner">
+      <div class="topbar-inner">
+         <div class="topbar-left">
+            <button id="mobile-nav-toggle" class="icon-btn mobile-nav-toggle" aria-label="Open navigation" aria-expanded="false" onclick="toggleMobileNav()">
+               <i class="fa-solid fa-bars"></i>
             </button>
-            <button class="browse-btn secondary" onclick="goToCreate()">
-               Upload an Image
+            <a class="brand" href="/" onclick="event.preventDefault(); goToFeed();" aria-label="Brain Rot Central home">
+               <span class="brand-mark" aria-hidden="true">BR</span>
+               <span class="brand-name">Brain Rot Central</span>
+            </a>
+         </div>
+         <div class="search-wrapper" role="search">
+            <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+            <input type="search" id="search-input" placeholder="Search captions" aria-label="Search captions" autocomplete="off">
+         </div>
+         <div class="topbar-right">
+            <button class="icon-btn search-toggle" aria-label="Search" onclick="toggleMobileSearch()">
+               <i class="fa-solid fa-magnifying-glass"></i>
             </button>
+            <button class="btn btn-primary create-btn" onclick="goToCreate()">
+               <i class="fa-solid fa-plus"></i><span>Create</span>
+            </button>
+            <div id="topbar-auth" class="topbar-auth"></div>
          </div>
       </div>
-   </section>
+   </header>
 
-   <section class="home-story" id="home-story">
-      <div class="home-story-card" id="home-story-card">
-         <h2>What this site does</h2>
-         <p>
-            Brain Rot Central is an interactive meme lab where you can explore community uploads, react in fast swipe mode, and generate AI-powered captions for your own images. Built as part of the Humor Study, the platform experiments with how AI can create humor while giving users fun, dynamic ways to engage, share, and shape the results.
-         </p>
-      </div>
-   </section>
+   <div class="nav-scrim" onclick="closeMobileNav()" aria-hidden="true"></div>
 
-   <div class="container">
-       <h1>Brain Rot Central</h1>
-       <p class="subtitle">Caption chaos, professionally organized.</p>
+   <div class="app-shell">
+      <nav class="sidebar" id="sidebar" aria-label="Primary">
+         <div class="sidebar-section">
+            <button id="tab-grid" class="side-tab active" onclick="switchView('grid')">
+               <i class="fa-solid fa-house"></i><span>Home</span>
+            </button>
+            <button id="tab-swipe" class="side-tab" onclick="switchView('swipe')">
+               <i class="fa-solid fa-bolt"></i><span>Quick Vote</span>
+            </button>
+            <button id="tab-upload" class="side-tab" onclick="switchView('upload')">
+               <i class="fa-regular fa-square-plus"></i><span>Create</span>
+               <span class="tab-badge" data-auth-badge>Sign in</span>
+            </button>
+            <button id="tab-communities" class="side-tab" onclick="switchView('communities')">
+               <i class="fa-solid fa-users"></i><span>Communities</span>
+               <span class="tab-badge" data-auth-badge>Sign in</span>
+            </button>
+            <button id="tab-discover" class="side-tab" onclick="switchView('discover')">
+               <i class="fa-solid fa-user-group"></i><span>Find People</span>
+               <span class="tab-badge" data-auth-badge>Sign in</span>
+            </button>
+            <button id="tab-account" class="side-tab" onclick="switchView('account')">
+               <i class="fa-regular fa-circle-user"></i><span>Profile</span>
+               <span class="tab-badge" data-auth-badge>Sign in</span>
+            </button>
+         </div>
+         <div class="sidebar-footer">
+            <p>Brain Rot Central is part of the Humor Study, an experiment in how AI creates humor.</p>
+            <p class="sidebar-legal">&copy; <span id="footer-year"></span> Brain Rot Central</p>
+         </div>
+      </nav>
 
-       <div class="search-wrapper" style="display: none;">
-           <input type="text" id="search-input" placeholder="Find a caption worth stealing...">
-       </div>
+      <main class="main" id="main">
+         <div id="content-view" tabindex="-1">
+            <div class="feed-skeleton" aria-busy="true" aria-label="Loading feed">
+               <div class="skeleton-card"></div>
+               <div class="skeleton-card"></div>
+            </div>
+         </div>
+      </main>
 
-       <div id="content-view">
-           <p class="loading-copy" style="text-align: center;">Warming up the meme engine...</p>
-       </div>
+      <aside class="rail" id="rail" aria-label="Highlights"></aside>
    </div>
 
-   <div id="click-logger" style="position: fixed; bottom: 0; left: 0; width: 100%; height: 100px; background: #222; color: #f0f0f0; font-family: monospace; font-size: 11px; overflow-y: scroll; padding: 10px; border-top: 2px solid #444; z-index: 9999; display: none;">
-       <div id="log-content"></div>
-   </div>
+   <div id="toast-stack" class="toast-stack" role="status" aria-live="polite"></div>
 
    <script>
        let SUPABASE_URL = ''
@@ -129,6 +143,24 @@
        let SEARCH_REQUEST_SEQ = 0;
        let SEARCH_DEBOUNCE_TIMER = null;
        let gridVisibleCount = 24;
+       let FEED_SORT = 'latest';
+       let FEED_LOADED = false;
+       let PENDING_VOTES = {};
+       let SWIPE_BUSY = false;
+       let AUTH_LISTENER_SET = false;
+       let GRID_OBSERVER = null;
+       let LAST_RENDERED_TOP_ID = null;
+       let CREATE_PREVIEW_URL = null;
+       let LAST_UPLOAD_STATUS = { text: '', isError: false };
+       let LAST_UPLOAD_PROGRESS = { percent: 0, label: '' };
+       let LAST_UPLOAD_STEP = { index: -1, state: 'idle' };
+       const PENDING_VOTE_TTL_MS = 15000;
+       const FALLBACK_IMAGE = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+           '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">'
+           + '<rect width="600" height="400" fill="#eceef2"/>'
+           + '<text x="300" y="208" font-family="Arial, sans-serif" font-size="20" fill="#8a919e" text-anchor="middle">Image unavailable</text>'
+           + '</svg>'
+       );
        const VOTE_COOLDOWNS = {};
        let GENERATION_UI_STATE = {
            status: 'idle',
@@ -286,7 +318,7 @@
 
        function loadBrokenImageKeys() {
            try {
-               const raw = localStorage.getItem(BROKEN_IMAGE_STORAGE_KEY);
+               const raw = sessionStorage.getItem(BROKEN_IMAGE_STORAGE_KEY);
                const parsed = raw ? JSON.parse(raw) : [];
                BROKEN_IMAGE_KEYS = new Set(
                    Array.isArray(parsed)
@@ -300,7 +332,7 @@
 
        function saveBrokenImageKeys() {
            try {
-               localStorage.setItem(BROKEN_IMAGE_STORAGE_KEY, JSON.stringify(Array.from(BROKEN_IMAGE_KEYS)));
+               sessionStorage.setItem(BROKEN_IMAGE_STORAGE_KEY, JSON.stringify(Array.from(BROKEN_IMAGE_KEYS)));
            } catch (_err) {}
        }
 
@@ -316,13 +348,6 @@
                }
            });
            if (changed) saveBrokenImageKeys();
-           if (changed) {
-               if (BROKEN_IMAGE_REORDER_TIMER) clearTimeout(BROKEN_IMAGE_REORDER_TIMER);
-               BROKEN_IMAGE_REORDER_TIMER = setTimeout(() => {
-                   BROKEN_IMAGE_REORDER_TIMER = null;
-                   renderCurrentView();
-               }, 60);
-           }
        }
 
        function pickImageUrl(record = {}) {
@@ -356,9 +381,9 @@
 
        function getPreferredUserName(user) {
            const metadataName = String(
-               user?.user_metadata?.full_name
+               user?.user_metadata?.display_name
+               || user?.user_metadata?.full_name
                || user?.user_metadata?.name
-               || user?.user_metadata?.display_name
                || ''
            ).trim();
            if (metadataName) return metadataName;
@@ -510,21 +535,11 @@
 
        function paintGenerationUIState() {
            const statusEl = document.getElementById('gen-status-text');
-           const modelEl = document.getElementById('gen-model-tag');
-           const timeEl = document.getElementById('gen-updated-time');
            const dotEl = document.getElementById('gen-status-dot');
-           const uploadStatusEl = document.getElementById('upload-status');
-           if (!statusEl || !modelEl || !timeEl || !dotEl) return;
-
-           statusEl.textContent = `Generation: ${GENERATION_UI_STATE.message}`;
-           modelEl.textContent = `Model: ${GENERATION_UI_STATE.modelTag}`;
-           timeEl.textContent = `Updated: ${formatShortTime(GENERATION_UI_STATE.updatedAtUtc)}`;
-
-           dotEl.classList.remove('idle', 'running', 'ready', 'error');
-           dotEl.classList.add(GENERATION_UI_STATE.status || 'idle');
-
-           if (uploadStatusEl) {
-               uploadStatusEl.classList.toggle('running', GENERATION_UI_STATE.status === 'running');
+           if (statusEl) statusEl.textContent = GENERATION_UI_STATE.message || '';
+           if (dotEl) {
+               dotEl.classList.remove('idle', 'running', 'ready', 'error');
+               dotEl.classList.add(GENERATION_UI_STATE.status || 'idle');
            }
        }
 
@@ -581,14 +596,13 @@
            return { uploaderEmail, uploaderName, uploaderUserId };
        }
       
-       function logMsg(msg, color = "#fff") {
-           const box = document.getElementById('click-logger');
-           const content = document.getElementById('log-content');
-           if (color === "red") box.style.display = 'block';
-           const line = document.createElement('div');
-           line.style.color = color;
-           line.innerText = `> ${msg}`;
-           content.prepend(line);
+       function logMsg(msg, color = '') {
+           if (color === 'red') {
+               console.error(msg);
+               showToast(String(msg || '').slice(0, 160), 'error');
+               return;
+           }
+           console.log(msg);
        }
 
        function showToast(message, type = 'info') {
@@ -599,16 +613,21 @@
                stack = document.createElement('div');
                stack.id = 'toast-stack';
                stack.className = 'toast-stack';
+               stack.setAttribute('role', 'status');
+               stack.setAttribute('aria-live', 'polite');
                document.body.appendChild(stack);
            }
+           const icons = { success: 'fa-circle-check', error: 'fa-circle-exclamation', info: 'fa-circle-info' };
            const toast = document.createElement('div');
            toast.className = `toast ${type}`;
-           toast.textContent = text;
+           toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}" aria-hidden="true"></i><span></span>`;
+           toast.querySelector('span').textContent = text;
            stack.appendChild(toast);
+           while (stack.children.length > 3) stack.firstElementChild.remove();
            window.setTimeout(() => {
                toast.classList.add('leaving');
                window.setTimeout(() => toast.remove(), 240);
-           }, 2600);
+           }, type === 'error' ? 4200 : 2600);
        }
 
        function isOnboardingDismissed() {
@@ -629,19 +648,27 @@
 
        function renderOnboardingCard() {
            if (isOnboardingDismissed()) return '';
+           const primaryAction = CURRENT_USER_ID
+               ? `<button class="btn btn-primary" onclick="goToCreate()"><i class="fa-solid fa-plus"></i> Upload an image</button>`
+               : `<button class="btn btn-primary" onclick="showLoginPrompt()"><i class="fa-brands fa-google"></i> Sign in with Google</button>`;
            return `
-               <section class="onboarding-card" id="onboarding-card">
-                   <div>
-                       <div class="onboarding-kicker">First time here?</div>
-                       <h3>Start in four moves.</h3>
+               <section class="welcome-card" id="onboarding-card" aria-labelledby="welcome-title">
+                   <button class="icon-btn welcome-close" aria-label="Dismiss welcome message" onclick="dismissOnboarding()">
+                       <i class="fa-solid fa-xmark"></i>
+                   </button>
+                   <div class="welcome-eyebrow">Welcome to Brain Rot Central</div>
+                   <h2 id="welcome-title">AI writes the captions. You decide what's funny.</h2>
+                   <p>Browse meme captions generated by AI, vote on the best ones, and upload your own images to get fresh captions in seconds.</p>
+                   <div class="welcome-steps">
+                       <div><i class="fa-solid fa-arrow-up"></i><span>Vote on captions</span></div>
+                       <div><i class="fa-solid fa-bolt"></i><span>Rate fast in Quick Vote</span></div>
+                       <div><i class="fa-regular fa-image"></i><span>Upload an image</span></div>
+                       <div><i class="fa-solid fa-users"></i><span>Post to communities</span></div>
                    </div>
-                   <div class="onboarding-steps">
-                       <span><strong>1</strong> Browse captions</span>
-                       <span><strong>2</strong> Vote in Gallery or Quick Vote</span>
-                       <span><strong>3</strong> Upload an image</span>
-                       <span><strong>4</strong> Explore communities</span>
+                   <div class="welcome-actions">
+                       ${primaryAction}
+                       <button class="btn btn-ghost" onclick="switchView('swipe')">Try Quick Vote</button>
                    </div>
-                   <button class="onboarding-dismiss" onclick="dismissOnboarding()">Got it</button>
                </section>`;
        }
 
@@ -652,42 +679,226 @@
        }
 
        function applyClientMode() {
-           IS_PHONE_CLIENT = detectPhoneClient();
-           document.body.classList.toggle('iphone-mode', IS_PHONE_CLIENT);
-           document.body.classList.toggle('desktop-mode', !IS_PHONE_CLIENT);
-           document.body.classList.toggle('mobile-nav-open', MOBILE_NAV_OPEN);
+           IS_PHONE_CLIENT = window.matchMedia
+               ? window.matchMedia(PHONE_MEDIA_QUERY).matches
+               : detectPhoneClient();
+           document.body.classList.toggle('is-compact', IS_PHONE_CLIENT);
+           if (!IS_PHONE_CLIENT && MOBILE_NAV_OPEN) closeMobileNav();
        }
 
        function toggleMobileNav() {
            MOBILE_NAV_OPEN = !MOBILE_NAV_OPEN;
            document.body.classList.toggle('mobile-nav-open', MOBILE_NAV_OPEN);
+           const toggle = document.getElementById('mobile-nav-toggle');
+           if (toggle) toggle.setAttribute('aria-expanded', String(MOBILE_NAV_OPEN));
        }
 
        function closeMobileNav() {
            MOBILE_NAV_OPEN = false;
            document.body.classList.remove('mobile-nav-open');
+           const toggle = document.getElementById('mobile-nav-toggle');
+           if (toggle) toggle.setAttribute('aria-expanded', 'false');
+       }
+
+       function toggleMobileSearch() {
+           const open = document.body.classList.toggle('mobile-search-open');
+           const input = document.getElementById('search-input');
+           if (open && input) input.focus();
        }
 
        function updateSideTabs() {
-           const gridBtn = document.getElementById('tab-grid');
-           const swipeBtn = document.getElementById('tab-swipe');
-           const uploadBtn = document.getElementById('tab-upload');
-           const accountBtn = document.getElementById('tab-account');
-           const discoverBtn = document.getElementById('tab-discover');
-           const communitiesBtn = document.getElementById('tab-communities');
-           if (!gridBtn || !swipeBtn || !uploadBtn || !accountBtn || !discoverBtn || !communitiesBtn) return;
-           gridBtn.classList.toggle('active', currentView === 'grid');
-           swipeBtn.classList.toggle('active', currentView === 'swipe');
-           uploadBtn.classList.toggle('active', currentView === 'upload');
-           accountBtn.classList.toggle('active', currentView === 'account');
-           discoverBtn.classList.toggle('active', currentView === 'discover');
-           communitiesBtn.classList.toggle('active', currentView === 'communities');
+           const tabs = {
+               grid: 'tab-grid',
+               swipe: 'tab-swipe',
+               upload: 'tab-upload',
+               account: 'tab-account',
+               discover: 'tab-discover',
+               communities: 'tab-communities'
+           };
+           Object.entries(tabs).forEach(([view, id]) => {
+               const btn = document.getElementById(id);
+               if (!btn) return;
+               const active = currentView === view;
+               btn.classList.toggle('active', active);
+               if (active) btn.setAttribute('aria-current', 'page');
+               else btn.removeAttribute('aria-current');
+           });
+           document.querySelectorAll('[data-auth-badge]').forEach((badge) => {
+               badge.hidden = Boolean(CURRENT_USER_ID);
+           });
        }
 
        function updateTopControls() {
-           const searchBar = document.querySelector('.search-wrapper');
-           if (!searchBar) return;
-           searchBar.style.display = (currentView === 'upload' || currentView === 'account' || currentView === 'discover' || currentView === 'communities') ? 'none' : 'block';
+           const searchInput = document.getElementById('search-input');
+           if (searchInput && document.activeElement !== searchInput && searchInput.value.trim().toLowerCase() !== currentSearchTerm) {
+               searchInput.value = currentSearchTerm;
+           }
+           renderTopbarAuth();
+           renderRail();
+       }
+
+       function getInitials(name) {
+           const parts = String(name || '').replace(/[^\p{L}\p{N}\s]/gu, ' ').trim().split(/\s+/).filter(Boolean);
+           if (!parts.length) return '?';
+           const first = parts[0].charAt(0);
+           const last = parts.length > 1 ? parts[parts.length - 1].charAt(0) : '';
+           return (first + last).toUpperCase();
+       }
+
+       function avatarHue(key) {
+           const text = String(key || '');
+           let hash = 0;
+           for (let i = 0; i < text.length; i += 1) hash = (hash * 31 + text.charCodeAt(i)) % 360;
+           return hash;
+       }
+
+       function renderAvatar(name, key, size = 'md') {
+           return `<span class="avatar avatar-${size}" style="--avatar-hue:${avatarHue(key || name)}" aria-hidden="true">${escapeHtml(getInitials(name))}</span>`;
+       }
+
+       function formatCount(value) {
+           const n = Number(value) || 0;
+           const abs = Math.abs(n);
+           if (abs >= 1000000) return `${(n / 1000000).toFixed(1).replace(/\.0$/, '')}M`;
+           if (abs >= 10000) return `${Math.round(n / 1000)}k`;
+           if (abs >= 1000) return `${(n / 1000).toFixed(1).replace(/\.0$/, '')}k`;
+           return String(n);
+       }
+
+       function timeAgo(isoString) {
+           if (!isoString) return '';
+           const time = new Date(isoString).getTime();
+           if (!Number.isFinite(time)) return '';
+           const seconds = Math.max(0, Math.round((Date.now() - time) / 1000));
+           if (seconds < 60) return 'just now';
+           const minutes = Math.round(seconds / 60);
+           if (minutes < 60) return `${minutes}m`;
+           const hours = Math.round(minutes / 60);
+           if (hours < 24) return `${hours}h`;
+           const days = Math.round(hours / 24);
+           if (days < 7) return `${days}d`;
+           const date = new Date(time);
+           const sameYear = date.getFullYear() === new Date().getFullYear();
+           return date.toLocaleDateString([], sameYear
+               ? { month: 'short', day: 'numeric' }
+               : { month: 'short', day: 'numeric', year: 'numeric' });
+       }
+
+       function renderPageHeader(title, subtitle = '', actions = '') {
+           return `
+               <div class="page-header">
+                   <div>
+                       <h1 class="page-title">${escapeHtml(title)}</h1>
+                       ${subtitle ? `<p class="page-subtitle">${escapeHtml(subtitle)}</p>` : ''}
+                   </div>
+                   ${actions ? `<div class="page-actions">${actions}</div>` : ''}
+               </div>`;
+       }
+
+       function renderEmptyState(title, body = '', actions = '', icon = 'fa-regular fa-face-meh') {
+           return `
+               <div class="empty-state">
+                   <div class="empty-icon"><i class="${icon}" aria-hidden="true"></i></div>
+                   <h3>${escapeHtml(title)}</h3>
+                   ${body ? `<p>${escapeHtml(body)}</p>` : ''}
+                   ${actions ? `<div class="empty-actions">${actions}</div>` : ''}
+               </div>`;
+       }
+
+       function renderTopbarAuth() {
+           const el = document.getElementById('topbar-auth');
+           if (!el) return;
+           if (!CURRENT_USER_ID) {
+               el.innerHTML = `<button class="btn btn-secondary" onclick="showLoginPrompt()">Sign in</button>`;
+               return;
+           }
+           const name = getCurrentDisplayName() || 'You';
+           el.innerHTML = `
+               <div class="user-menu">
+                   <button class="user-menu-trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu" onclick="toggleUserMenu(event)">
+                       ${renderAvatar(name, CURRENT_USER_ID, 'sm')}
+                       <span class="user-menu-name">${escapeHtml(name)}</span>
+                       <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                   </button>
+                   <div class="user-menu-panel" role="menu" hidden>
+                       <div class="user-menu-header">
+                           <strong>${escapeHtml(name)}</strong>
+                           <span>${escapeHtml(CURRENT_USER_EMAIL)}</span>
+                       </div>
+                       <button role="menuitem" onclick="closeUserMenu(); switchView('account')"><i class="fa-regular fa-circle-user"></i> Profile</button>
+                       <button role="menuitem" onclick="closeUserMenu(); refreshFeed(true)"><i class="fa-solid fa-rotate"></i> Refresh feed</button>
+                       <button role="menuitem" class="danger" onclick="signOut()"><i class="fa-solid fa-arrow-right-from-bracket"></i> Log out</button>
+                   </div>
+               </div>`;
+       }
+
+       function toggleUserMenu(event) {
+           if (event) event.stopPropagation();
+           const panel = document.querySelector('.user-menu-panel');
+           const trigger = document.querySelector('.user-menu-trigger');
+           if (!panel) return;
+           const willOpen = panel.hidden;
+           panel.hidden = !willOpen;
+           if (trigger) trigger.setAttribute('aria-expanded', String(willOpen));
+       }
+
+       function closeUserMenu() {
+           const panel = document.querySelector('.user-menu-panel');
+           const trigger = document.querySelector('.user-menu-trigger');
+           if (panel) panel.hidden = true;
+           if (trigger) trigger.setAttribute('aria-expanded', 'false');
+       }
+
+       async function signOut() {
+           closeUserMenu();
+           try {
+               await getClient().auth.signOut();
+           } catch (err) {
+               console.warn('[Auth] sign out failed', err);
+           }
+           location.reload();
+       }
+
+       function renderRail() {
+           const rail = document.getElementById('rail');
+           if (!rail) return;
+           const images = new Set(allMemes.map(item => item.image_id).filter(Boolean));
+           const creators = new Set(allMemes.map(item => item.uploaderUserId || item.uploaderEmail).filter(Boolean));
+           const statsHtml = FEED_LOADED ? `
+                   <div class="rail-stats">
+                       <div><strong>${formatCount(allMemes.length)}</strong><span>Captions</span></div>
+                       <div><strong>${formatCount(images.size)}</strong><span>Images</span></div>
+                       <div><strong>${formatCount(creators.size)}</strong><span>Creators</span></div>
+                   </div>` : '';
+           const cta = CURRENT_USER_ID
+               ? `<button class="btn btn-primary btn-block" onclick="goToCreate()"><i class="fa-solid fa-plus"></i> Create a post</button>`
+               : `<button class="btn btn-primary btn-block" onclick="showLoginPrompt()">Sign in to join</button>`;
+           const communityList = CURRENT_USER_ID && communities.length ? `
+               <section class="rail-card">
+                   <h3>Your communities</h3>
+                   <ul class="rail-list">
+                       ${communities.slice(0, 8).map(name => `
+                           <li><button class="rail-link" data-community-link="${escapeHtml(name)}">
+                               ${renderAvatar(name, name, 'xs')}<span>${escapeHtml(name)}</span>
+                           </button></li>`).join('')}
+                   </ul>
+               </section>` : '';
+           rail.innerHTML = `
+               <section class="rail-card">
+                   <h3>About</h3>
+                   <p>An interactive meme lab from the Humor Study. AI generates the captions and the community votes on what lands.</p>
+                   ${statsHtml}
+                   ${cta}
+               </section>
+               ${communityList}
+               <section class="rail-card">
+                   <h3>Keyboard shortcuts</h3>
+                   <ul class="rail-shortcuts">
+                       <li><span>Search</span><kbd>/</kbd></li>
+                       <li><span>Quick Vote: funny / not</span><span><kbd>&rarr;</kbd> <kbd>&larr;</kbd></span></li>
+                       <li><span>Quick Vote: undo</span><kbd>U</kbd></li>
+                   </ul>
+               </section>`;
        }
 
        function getFilteredMemes() {
@@ -698,6 +909,12 @@
                    ? allMemes.filter(m => getCaptionText(m).toLowerCase().includes(currentSearchTerm))
                    : allMemes.slice());
            const photoOnly = base.filter(item => !hasLikelyMissingImage(item));
+           if (FEED_SORT === 'top') {
+               return photoOnly
+                   .map((item, idx) => ({ item, idx, score: Number(voteStats[item.id]?.total) || 0 }))
+                   .sort((a, b) => (b.score - a.score) || (a.idx - b.idx))
+                   .map(entry => entry.item);
+           }
            return diversifyByImage(photoOnly);
        }
 
@@ -714,23 +931,26 @@
            return Array.isArray(payload?.memes) ? payload.memes : [];
        }
 
-       async function runServerSearch(term, container) {
+       async function runServerSearch(term) {
            const reqId = ++SEARCH_REQUEST_SEQ;
            const clean = String(term || '').trim().toLowerCase();
+           const rerender = () => {
+               if (currentView === 'grid' || currentView === 'swipe') renderCurrentView();
+           };
            if (!clean) {
                SERVER_SEARCH_RESULTS = null;
-               renderCurrentView(container);
+               rerender();
                return;
            }
            try {
                const results = await fetchServerSearch(clean, 500);
                if (reqId !== SEARCH_REQUEST_SEQ) return;
-               SERVER_SEARCH_RESULTS = results.length ? dedupeMemes(results) : null;
-               renderCurrentView(container);
+               SERVER_SEARCH_RESULTS = results.length ? applyCommunityMetadata(dedupeMemes(results)) : null;
+               rerender();
            } catch (_err) {
                if (reqId !== SEARCH_REQUEST_SEQ) return;
                SERVER_SEARCH_RESULTS = null;
-               renderCurrentView(container);
+               rerender();
            }
        }
 
@@ -800,13 +1020,10 @@
        }
 
        function switchView(view) {
+           closeUserMenu();
            const accessMessage = getViewAccessMessage(view);
            if (accessMessage) {
                showLoginPrompt(accessMessage);
-               currentView = 'grid';
-               updateSideTabs();
-               updateTopControls();
-               renderCurrentView();
                if (IS_PHONE_CLIENT) closeMobileNav();
                return;
            }
@@ -816,6 +1033,7 @@
            updateTopControls();
            renderCurrentView();
            if (IS_PHONE_CLIENT) closeMobileNav();
+           window.scrollTo({ top: 0, behavior: 'auto' });
        }
 
        function resetGridPagination() {
@@ -823,51 +1041,69 @@
        }
 
        function loadMoreGrid() {
+           const feed = document.querySelector('#content-view .feed');
+           const start = gridVisibleCount;
            gridVisibleCount += GRID_PAGE_SIZE;
+           if (currentView !== 'grid' || !feed) {
+               renderCurrentView();
+               return;
+           }
+           const memes = getFilteredMemes();
+           const html = memes
+               .slice(start, gridVisibleCount)
+               .filter(item => !document.getElementById(`card-${item.id}`))
+               .map(item => renderPostCard(item))
+               .join('');
+           feed.insertAdjacentHTML('beforeend', html);
+           if (gridVisibleCount >= memes.length) {
+               const sentinel = document.getElementById('load-more-sentinel');
+               if (sentinel) sentinel.outerHTML = `<p class="feed-end">You're all caught up.</p>`;
+           }
+       }
+
+       function observeLoadMore() {
+           if (GRID_OBSERVER) GRID_OBSERVER.disconnect();
+           GRID_OBSERVER = null;
+           const sentinel = document.getElementById('load-more-sentinel');
+           if (!sentinel || typeof IntersectionObserver === 'undefined') return;
+           GRID_OBSERVER = new IntersectionObserver((entries) => {
+               if (entries.some(entry => entry.isIntersecting)) loadMoreGrid();
+           }, { rootMargin: '800px 0px' });
+           GRID_OBSERVER.observe(sentinel);
+       }
+
+       function setFeedSort(sort) {
+           if (FEED_SORT === sort) return;
+           FEED_SORT = sort === 'top' ? 'top' : 'latest';
+           resetGridPagination();
+           swipeIndex = 0;
+           swipeHistory = [];
+           renderCurrentView();
+       }
+
+       function clearSearch() {
+           currentSearchTerm = '';
+           SERVER_SEARCH_RESULTS = null;
+           SEARCH_REQUEST_SEQ += 1;
+           const input = document.getElementById('search-input');
+           if (input) input.value = '';
+           document.body.classList.remove('mobile-search-open');
+           resetGridPagination();
+           restoreSwipeProgress();
            renderCurrentView();
        }
 
        function goToFeed() {
-           currentView = 'grid';
-           resetGridPagination();
-           updateSideTabs();
-           updateTopControls();
-           renderCurrentView();
-           const feed = document.querySelector('.container');
-           if (feed) {
-               feed.scrollIntoView({ behavior: 'smooth', block: 'start' });
-           }
+           switchView('grid');
+           window.scrollTo({ top: 0, behavior: 'smooth' });
        }
 
        function goToCreate() {
-           if (getViewAccessMessage('upload')) {
+           if (!CURRENT_USER_ID) {
                showLoginPrompt('Sign in to upload images and generate captions.');
-               goToFeed();
                return;
            }
-           currentView = 'upload';
-           updateSideTabs();
-           updateTopControls();
-           renderCurrentView();
-           const feed = document.querySelector('.container');
-           if (feed) feed.scrollIntoView({ behavior: 'smooth', block: 'start' });
-       }
-
-       function initHomeAnimations() {
-           const storyCard = document.getElementById('home-story-card');
-           if (!storyCard || typeof IntersectionObserver === 'undefined') return;
-           const observer = new IntersectionObserver((entries) => {
-               entries.forEach((entry) => {
-                   if (!entry.isIntersecting) return;
-                   storyCard.classList.add('revealed');
-                   observer.disconnect();
-               });
-           }, { threshold: 0.35 });
-           observer.observe(storyCard);
-       }
-
-       function draw() {
-           renderCurrentView();
+           switchView('upload');
        }
 
        async function withTimeout(promise, ms, label) {
@@ -1023,7 +1259,9 @@
            if (!CURRENT_USER_ID || !clean) return;
            const key = getDisplayNameKey();
            if (!key) return;
-           localStorage.setItem(key, clean);
+           try {
+               localStorage.setItem(key, clean);
+           } catch (_err) {}
            CURRENT_UPLOADER_NAME = clean;
        }
 
@@ -1247,17 +1485,19 @@
            if (!CURRENT_USER_ID || currentSearchTerm) return;
            const key = getSwipeProgressKey();
            if (!key) return;
-           localStorage.setItem(key, JSON.stringify({
-               swipeIndex,
-               swipeHistory
-           }));
+           try {
+               localStorage.setItem(key, JSON.stringify({ swipeIndex, swipeHistory }));
+           } catch (_err) {}
        }
 
        function restoreSwipeProgress() {
            if (!CURRENT_USER_ID) return;
            const key = getSwipeProgressKey();
            if (!key) return;
-           const raw = localStorage.getItem(key);
+           let raw = null;
+           try {
+               raw = localStorage.getItem(key);
+           } catch (_err) {}
            if (!raw) {
                swipeIndex = 0;
                swipeHistory = [];
@@ -1280,23 +1520,24 @@
            setStaySignedInPreference(getStaySignedInInputValue());
            supabaseClient = null;
            const client = await ensureClientReady();
-           await client.auth.signInWithOAuth({
+           const { error } = await client.auth.signInWithOAuth({
                provider: 'google',
                options: { redirectTo: window.location.origin + '/auth/callback' }
-           })
+           });
+           if (error) throw error;
        }
 
        async function getAccessToken() {
-           if (CURRENT_ACCESS_TOKEN) return CURRENT_ACCESS_TOKEN;
            const client = await ensureClientReady();
-           console.log('[Auth] Getting session token...');
+           // getSession() transparently refreshes an expired access token, so always ask
+           // for the current one instead of reusing a cached (possibly expired) token.
            const { data: { session }, error } = await withTimeout(
                client.auth.getSession(),
                7000,
                'getSession'
            );
            if (error || !session?.access_token) {
-               throw new Error('No access token available. Please sign in again.');
+               throw new Error('Your session has expired. Please sign in again.');
            }
            CURRENT_ACCESS_TOKEN = session.access_token;
            return session.access_token;
@@ -1317,47 +1558,66 @@
 
        function setUploadStatus(message, isError = false) {
            const messageText = message || '';
-           const statusNodes = [
+           LAST_UPLOAD_STATUS = { text: messageText, isError: Boolean(isError) };
+           communityUploadStatus = messageText;
+           [
                document.getElementById('upload-status'),
                document.getElementById('community-upload-status')
-           ].filter(Boolean);
-           if (!statusNodes.length) return;
-           statusNodes.forEach(status => {
+           ].filter(Boolean).forEach(status => {
                status.textContent = messageText;
                status.classList.toggle('error', Boolean(isError));
-               status.classList.toggle('running', !isError && !!messageText);
+               status.classList.toggle('running', !isError && UPLOAD_IN_FLIGHT);
+               status.hidden = !messageText;
            });
-           communityUploadStatus = messageText;
        }
 
        function setCreateProgress(percent, label = '') {
            const p = Math.max(0, Math.min(100, Number(percent) || 0));
-           const fill = document.getElementById('upload-progress-fill');
-           const text = document.getElementById('upload-progress-text');
-           if (fill) fill.style.width = `${p}%`;
-           if (text) text.textContent = label ? `${p}% · ${label}` : `${p}%`;
+           LAST_UPLOAD_PROGRESS = { percent: p, label };
+           document.querySelectorAll('.progress-fill').forEach(fill => { fill.style.width = `${p}%`; });
+           document.querySelectorAll('.progress-text').forEach(text => {
+               text.textContent = p > 0 ? `${p}% · ${label}` : (label || 'Waiting for an image');
+           });
        }
 
        function setUploadStep(activeIndex = 0, state = 'running') {
+           LAST_UPLOAD_STEP = { index: activeIndex, state };
            const steps = Array.from(document.querySelectorAll('.upload-step'));
-           if (!steps.length) return;
-           steps.forEach((step, index) => {
-               step.classList.toggle('done', index < activeIndex || state === 'complete');
+           steps.forEach(step => {
+               const index = Number(step.dataset.step);
+               step.classList.toggle('done', state !== 'idle' && (index < activeIndex || state === 'complete'));
                step.classList.toggle('active', index === activeIndex && state === 'running');
                step.classList.toggle('error', index === activeIndex && state === 'error');
            });
        }
 
+       function restoreUploadUI() {
+           setCreateProgress(LAST_UPLOAD_PROGRESS.percent, LAST_UPLOAD_PROGRESS.label);
+           setUploadStep(LAST_UPLOAD_STEP.index, LAST_UPLOAD_STEP.state);
+           setUploadStatus(LAST_UPLOAD_STATUS.text, LAST_UPLOAD_STATUS.isError);
+           paintGenerationUIState();
+       }
+
+       function renderUploadProgress() {
+           return `
+               ${renderUploadSteps()}
+               <div class="progress" aria-hidden="true"><div class="progress-fill"></div></div>
+               <div class="progress-meta">
+                   <span class="progress-text">Waiting for an image</span>
+                   <span class="gen-status"><span class="gen-status-dot idle" id="gen-status-dot"></span><span id="gen-status-text"></span></span>
+               </div>`;
+       }
+
        function renderUploadSteps() {
            const labels = ['Prepare', 'Upload', 'Register', 'Generate', 'Save'];
            return `
-               <div class="upload-step-list" aria-label="Upload progress steps">
+               <ol class="upload-step-list" aria-label="Upload progress">
                    ${labels.map((label, index) => `
-                       <div class="upload-step ${index === 0 ? 'active' : ''}">
-                           <span>${index + 1}</span>
-                           <strong>${label}</strong>
-                       </div>`).join('')}
-               </div>`;
+                       <li class="upload-step" data-step="${index}">
+                           <span class="upload-step-num">${index + 1}</span>
+                           <span class="upload-step-label">${label}</span>
+                       </li>`).join('')}
+               </ol>`;
        }
 
        function normalizeGeneratedCaptions(captions, cdnUrl, imageId = null) {
@@ -1434,64 +1694,262 @@
            }
        }
 
-       function renderUploaderMeta(item) {
-           if (!item) return '';
-           const email = String(item.uploaderEmail || '').trim();
-           if (email) return `<div class="uploader-meta">Uploaded by ${escapeHtml(email)}</div>`;
+       function getUploaderDisplayName(item) {
+           if (!item) return 'Anonymous';
+           if (CURRENT_USER_ID && isOwnedByCurrentUser(item)) return getCurrentDisplayName() || 'You';
            const name = String(item.uploaderName || '').trim();
-           if (name) return `<div class="uploader-meta">Uploaded by ${escapeHtml(name)}</div>`;
-           return '';
+           if (name && !name.includes('@')) return name;
+           const email = String(item.uploaderEmail || '').trim();
+           if (email) return deriveUploaderNameFromEmail(email);
+           return 'Anonymous';
        }
 
-       function renderCommunityMeta(item) {
-           const community = escapeHtml(getMemeCommunity(item));
-           return `<div class="community-meta"><span class="community-pill">${community}</span></div>`;
-       }
-
-       function renderHeaderActions(showRefresh = true) {
-           const authButton = CURRENT_USER_ID
-               ? `<button class="logout-btn" onclick="getClient().auth.signOut().then(() => location.reload())">
-                       <i class="fa-solid fa-arrow-right-from-bracket"></i> Log out
-                  </button>`
-               : `<button class="logout-btn" onclick="showLoginPrompt('Sign in to vote and upload.')">
-                       <i class="fa-solid fa-right-to-bracket"></i> Sign in
-                  </button>`;
+       function renderPostCard(item, options = {}) {
+           const safeId = escapeHtml(item.id);
+           const displayUrl = safeUrl(item.imageUrl, FALLBACK_IMAGE);
+           const stats = voteStats[item.id] || { total: 0, myVote: 0 };
+           const name = getUploaderDisplayName(item);
+           const avatarKey = item.uploaderUserId || item.uploaderEmail || name;
+           const community = getMemeCommunity(item);
+           const timestamp = item.created_datetime_utc || item.generatedAtUtc || '';
+           const when = timeAgo(timestamp);
+           const pillState = stats.myVote === 1 ? 'up' : stats.myVote === -1 ? 'down' : '';
+           const aiBadge = item.aiGenerated
+               ? `<span class="badge badge-ai" title="Generated by ${escapeHtml(item.aiModelTag || 'AI')}"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> AI</span>`
+               : '';
            return `
-               <div class="top-actions">
-                   ${showRefresh ? `
-                   <button class="logout-btn" onclick="refreshFeed(true)">
-                       <i class="fa-solid fa-rotate"></i> Refresh feed
-                   </button>` : ''}
-                   ${authButton}
-               </div>`;
+               <article class="post" id="card-${safeId}" data-caption-id="${safeId}">
+                   <header class="post-header">
+                       ${renderAvatar(name, avatarKey)}
+                       <div class="post-byline">
+                           <div class="post-author">${escapeHtml(name)}</div>
+                           <div class="post-meta">
+                               <button class="post-community" data-community-link="${escapeHtml(community)}">${escapeHtml(community)}</button>
+                               ${when ? `<span aria-hidden="true">·</span><time datetime="${escapeHtml(timestamp)}">${escapeHtml(when)}</time>` : ''}
+                           </div>
+                       </div>
+                       ${aiBadge}
+                   </header>
+                   <p class="post-caption">${escapeHtml(item.content)}</p>
+                   <div class="post-media">
+                       <img src="${escapeHtml(displayUrl)}" alt="Meme image" loading="${options.eager ? 'eager' : 'lazy'}" decoding="async"
+                            data-image-url="${escapeHtml(item.imageUrl || '')}" onerror="handleImageError(this)">
+                   </div>
+                   <footer class="post-actions">
+                       <div class="vote-pill ${pillState}" role="group" aria-label="Vote on this caption">
+                           <button class="vote-btn up-btn ${stats.myVote === 1 ? 'active' : ''}" data-vote="1" data-id="${safeId}" aria-label="Upvote" aria-pressed="${stats.myVote === 1}">
+                               <i class="fa-solid fa-arrow-up"></i>
+                           </button>
+                           <span class="vote-count" id="count-${safeId}">${formatCount(stats.total)}</span>
+                           <button class="vote-btn down-btn ${stats.myVote === -1 ? 'active' : ''}" data-vote="-1" data-id="${safeId}" aria-label="Downvote" aria-pressed="${stats.myVote === -1}">
+                               <i class="fa-solid fa-arrow-down"></i>
+                           </button>
+                       </div>
+                       <button class="action-btn" data-copy-id="${safeId}" aria-label="Copy caption text">
+                           <i class="fa-regular fa-copy" aria-hidden="true"></i><span>Copy</span>
+                       </button>
+                   </footer>
+               </article>`;
        }
 
-       function showLoginPrompt(message = 'Please sign in to continue.') {
-           const existing = document.getElementById('auth-gate-modal');
-           if (existing) existing.remove();
+       function paintVoteState(captionId, bump = false) {
+           const card = document.getElementById(`card-${captionId}`);
+           if (!card) return;
+           const stats = voteStats[captionId] || { total: 0, myVote: 0 };
+           const pill = card.querySelector('.vote-pill');
+           const upBtn = card.querySelector('.up-btn');
+           const downBtn = card.querySelector('.down-btn');
+           const count = card.querySelector('.vote-count');
+           if (count) count.textContent = formatCount(stats.total);
+           if (pill) {
+               pill.classList.toggle('up', stats.myVote === 1);
+               pill.classList.toggle('down', stats.myVote === -1);
+               if (bump) {
+                   pill.classList.remove('bump');
+                   void pill.offsetWidth;
+                   pill.classList.add('bump');
+               }
+           }
+           if (upBtn) {
+               upBtn.classList.toggle('active', stats.myVote === 1);
+               upBtn.setAttribute('aria-pressed', String(stats.myVote === 1));
+           }
+           if (downBtn) {
+               downBtn.classList.toggle('active', stats.myVote === -1);
+               downBtn.setAttribute('aria-pressed', String(stats.myVote === -1));
+           }
+       }
+
+       function patchVisibleVoteUI() {
+           document.querySelectorAll('#content-view .post[data-caption-id]').forEach(card => {
+               paintVoteState(card.dataset.captionId);
+           });
+       }
+
+       function findMemeById(captionId) {
+           const pools = [allMemes, generatedMemes, SERVER_SEARCH_RESULTS || []];
+           for (const pool of pools) {
+               const found = pool.find(item => String(item.id) === String(captionId));
+               if (found) return found;
+           }
+           return null;
+       }
+
+       async function copyCaption(captionId) {
+           const item = findMemeById(captionId);
+           if (!item) return;
+           try {
+               await navigator.clipboard.writeText(item.content);
+               showToast('Caption copied', 'success');
+           } catch (_err) {
+               showToast('Copy is not available in this browser', 'error');
+           }
+       }
+
+       function openCommunity(name) {
+           if (!CURRENT_USER_ID) {
+               showLoginPrompt('Sign in to browse and post to communities.');
+               return;
+           }
+           selectedCommunityName = ensureCommunityExists(name || 'General');
+           saveCommunityState();
+           switchView('communities');
+       }
+
+       function handleImageError(img) {
+           if (!img || img.dataset.failed) return;
+           img.dataset.failed = '1';
+           const original = img.dataset.imageUrl || '';
+           img.src = FALLBACK_IMAGE;
+           const media = img.closest('.post-media');
+           if (media) media.classList.add('is-missing');
+           // Only drop images from the public feed. A brand-new upload can 404 for a few
+           // seconds while the CDN catches up, so never hide images on Create/Profile.
+           if (!original || (currentView !== 'grid' && currentView !== 'swipe')) return;
+           markImageUnavailable('', '', original);
+           if (currentView === 'grid') {
+               const card = img.closest('.post');
+               if (card) card.remove();
+           }
+       }
+
+       function handleDelegatedClick(event) {
+           const voteBtn = event.target.closest('[data-vote]');
+           if (voteBtn) {
+               event.preventDefault();
+               handleVote(voteBtn.dataset.id, Number(voteBtn.dataset.vote));
+               return;
+           }
+           const copyBtn = event.target.closest('[data-copy-id]');
+           if (copyBtn) {
+               copyCaption(copyBtn.dataset.copyId);
+               return;
+           }
+           const communityLink = event.target.closest('[data-community-link]');
+           if (communityLink) {
+               openCommunity(communityLink.dataset.communityLink);
+               return;
+           }
+           const deleteBtn = event.target.closest('[data-delete-image]');
+           if (deleteBtn) {
+               deleteUploadByImageId(deleteBtn.dataset.deleteImage);
+           }
+       }
+
+       function handleGlobalKeydown(event) {
+           if (event.key === 'Escape') {
+               closeLoginPrompt();
+               closeUserMenu();
+               closeMobileNav();
+               document.body.classList.remove('mobile-search-open');
+               return;
+           }
+           const target = event.target;
+           const typing = target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable);
+           if (typing || event.metaKey || event.ctrlKey || event.altKey) return;
+           if (document.getElementById('auth-gate-modal')) return;
+           if (event.key === '/') {
+               event.preventDefault();
+               const input = document.getElementById('search-input');
+               document.body.classList.add('mobile-search-open');
+               if (input) input.focus();
+               return;
+           }
+           if (currentView !== 'swipe') return;
+           if (event.key === 'ArrowRight') {
+               event.preventDefault();
+               handleSwipeChoice(1);
+           } else if (event.key === 'ArrowLeft') {
+               event.preventDefault();
+               handleSwipeChoice(-1);
+           } else if (event.key === 'u' || event.key === 'U') {
+               rewindSwipe();
+           }
+       }
+
+       function showNewPostsPill() {
+           if (document.getElementById('new-posts-pill')) return;
+           const btn = document.createElement('button');
+           btn.id = 'new-posts-pill';
+           btn.className = 'new-posts-pill';
+           btn.innerHTML = '<i class="fa-solid fa-arrow-up" aria-hidden="true"></i> New captions';
+           btn.addEventListener('click', () => {
+               btn.remove();
+               resetGridPagination();
+               renderCurrentView();
+               window.scrollTo({ top: 0, behavior: 'smooth' });
+           });
+           document.body.appendChild(btn);
+       }
+
+       function removeNewPostsPill() {
+           const pill = document.getElementById('new-posts-pill');
+           if (pill) pill.remove();
+       }
+
+       function showLoginPrompt(message = 'Sign in to vote, upload images, and join communities.') {
+           closeLoginPrompt();
+           closeUserMenu();
            const modal = document.createElement('div');
            modal.id = 'auth-gate-modal';
-           modal.className = 'auth-gate-modal';
+           modal.className = 'modal-backdrop';
            modal.innerHTML = `
-               <div class="auth-gate-dialog">
-                   <h3>Sign in required</h3>
-                   <p>${escapeHtml(message)}</p>
-                   <div class="auth-gate-actions">
-                       <button class="logout-btn" onclick="signIn()">
-                           <i class="fa-brands fa-google"></i> Sign in with Google
-                       </button>
-                       <button class="logout-btn" onclick="closeLoginPrompt()">Not now</button>
-                   </div>
+               <div class="modal" role="dialog" aria-modal="true" aria-labelledby="auth-gate-title" aria-describedby="auth-gate-message">
+                   <button class="icon-btn modal-close" aria-label="Close" onclick="closeLoginPrompt()"><i class="fa-solid fa-xmark"></i></button>
+                   <span class="brand-mark brand-mark-lg" aria-hidden="true">BR</span>
+                   <h2 id="auth-gate-title">Join Brain Rot Central</h2>
+                   <p id="auth-gate-message">${escapeHtml(message)}</p>
+                   <button class="btn btn-google btn-block" id="auth-gate-signin">
+                       <i class="fa-brands fa-google"></i> Continue with Google
+                   </button>
+                   <label class="checkbox-row">
+                       <input type="checkbox" id="stay-signed-in" ${getStaySignedInPreference() ? 'checked' : ''}>
+                       <span>Keep me signed in on this device</span>
+                   </label>
+                   <p class="modal-fineprint">Uncheck this on shared computers. Find People is available to Columbia accounts.</p>
                </div>`;
            modal.addEventListener('click', (event) => {
                if (event.target === modal) closeLoginPrompt();
            });
            document.body.appendChild(modal);
+           document.body.classList.add('modal-open');
+           const button = modal.querySelector('#auth-gate-signin');
+           button.addEventListener('click', () => {
+               button.disabled = true;
+               button.innerHTML = '<span class="spinner" aria-hidden="true"></span> Redirecting to Google...';
+               signIn().catch((err) => {
+                   button.disabled = false;
+                   button.innerHTML = '<i class="fa-brands fa-google"></i> Continue with Google';
+                   showToast(err?.message || 'Sign-in failed. Please try again.', 'error');
+               });
+           });
+           button.focus();
        }
 
        function closeLoginPrompt() {
            const modal = document.getElementById('auth-gate-modal');
            if (modal) modal.remove();
+           document.body.classList.remove('modal-open');
        }
 
        function ensureAuthenticated(actionLabel = 'continue') {
@@ -1500,20 +1958,12 @@
            return false;
        }
 
-       function renderAIMeta(item) {
-           if (!item || !item.aiGenerated) return '';
-           const model = escapeHtml(item.aiModelTag || 'caption-pipeline-v1');
-           const generatedAt = formatShortTime(item.generatedAtUtc);
-           const status = escapeHtml(item.generationStatus || 'ready');
-           return `<div class="ai-meta"><span class="ai-pill">AI</span><span class="ai-meta-text">${model}</span><span class="ai-meta-text">${generatedAt}</span><span class="ai-meta-text">${status}</span></div>`;
-       }
-
        function scheduleRealtimeRefresh() {
            if (REALTIME_REFRESH_TIMER) return;
            REALTIME_REFRESH_TIMER = setTimeout(() => {
                REALTIME_REFRESH_TIMER = null;
                refreshFeed(false).catch(err => console.error('[RealtimeRefresh]', err));
-           }, 1200);
+           }, 4000);
        }
 
        function startRealtimeSync() {
@@ -1552,30 +2002,31 @@
        }
 
        async function handleImageUpload(file, targetCommunity = null) {
-           if (!file) return;
-           if (!ensureAuthenticated('upload images')) return;
+           if (!file) return false;
+           if (!ensureAuthenticated('upload images')) return false;
            const communityName = ensureCommunityExists(targetCommunity || selectedCommunityName || 'General');
            const nowMs = Date.now();
            if (UPLOAD_IN_FLIGHT) {
                setUploadStatus('Upload already in progress. Please wait.', true);
-               return;
+               return false;
            }
            if (nowMs - LAST_UPLOAD_AT < UPLOAD_COOLDOWN_MS) {
                setUploadStatus('Please wait a moment before uploading again.', true);
-               return;
+               return false;
            }
            if (!SUPPORTED_IMAGE_TYPES.has(file.type)) {
                setUploadStatus(`That file type is not supported: ${file.type || 'unknown'}`, true);
-               return;
+               return false;
            }
            if (file.size > MAX_UPLOAD_BYTES) {
                setUploadStatus(`File too large. Max size is ${Math.round(MAX_UPLOAD_BYTES / (1024 * 1024))}MB.`, true);
-               return;
+               return false;
            }
 
            try {
                UPLOAD_IN_FLIGHT = true;
                LAST_UPLOAD_AT = nowMs;
+               document.querySelectorAll('#create-upload-btn, #community-upload-btn').forEach(btn => { btn.disabled = true; });
                const client = getClient();
                setCreateProgress(5, 'Initializing');
                setUploadStep(0, 'running');
@@ -1600,7 +2051,7 @@
                    },
                    body: JSON.stringify({ contentType: file.type })
                }, 20000, 'Step 1');
-               if (!step1Res.ok) throw new Error(`Step 1 failed: ${step1Res.status}`);
+               if (!step1Res.ok) throw new Error(step1Res.status === 401 ? 'Your session has expired. Please sign in again.' : `Couldn't start the upload (error ${step1Res.status}).`);
                const step1Data = await step1Res.json();
                const presignedUrl = step1Data.presignedUrl;
                const cdnUrl = step1Data.cdnUrl;
@@ -1618,7 +2069,7 @@
                    },
                    body: file
                }, 40000, 'Step 2');
-               if (!step2Res.ok) throw new Error(`Step 2 failed: ${step2Res.status}`);
+               if (!step2Res.ok) throw new Error(`Image upload failed (error ${step2Res.status}).`);
                setGenerationUIState({ status: 'running', message: 'Registering image' });
                setCreateProgress(65, 'Registering image');
                setUploadStep(2, 'running');
@@ -1637,7 +2088,7 @@
                        isCommonUse: false
                    })
                }, 20000, 'Step 3');
-               if (!step3Res.ok) throw new Error(`Step 3 failed: ${step3Res.status}`);
+               if (!step3Res.ok) throw new Error(`Couldn't register the image (error ${step3Res.status}).`);
                const step3Data = await step3Res.json();
                const imageId = step3Data.imageId;
                setGenerationUIState({ status: 'running', message: 'Generating captions' });
@@ -1655,7 +2106,7 @@
                    },
                    body: JSON.stringify({ imageId })
                }, 45000, 'Step 4');
-               if (!step4Res.ok) throw new Error(`Step 4 failed: ${step4Res.status}`);
+               if (!step4Res.ok) throw new Error(`Caption generation failed (error ${step4Res.status}).`);
                const step4Data = await step4Res.json();
                const modelTag = extractModelTag(step4Data);
                setGenerationUIState({ status: 'ready', message: 'Captions ready', modelTag });
@@ -1696,70 +2147,129 @@
                    setUploadStatus('Saving to shared feed...');
                    const visible = await waitForImageInSharedFeed(imageId, 8, 1200);
                    setUploadStatus(visible
-                       ? 'Saved to shared feed for everyone.'
-                       : 'Saved, but still propagating. Refresh in a few seconds.');
+                       ? 'Done! Your captions are live in the feed.'
+                       : 'Saved. It may take a few seconds to appear in the feed.');
                    setUploadStep(4, 'complete');
                } else if (persistedError) {
                    console.warn('[Pipeline] Persist check failed', persistedError);
                }
 
+               setUploadStep(4, 'complete');
                swipeIndex = 0;
                swipeHistory = [];
                saveSwipeProgress();
-               switchView(targetCommunity ? 'communities' : 'upload');
+               UPLOAD_IN_FLIGHT = false;
+               // Re-render only if the user is still on the page that started the upload.
+               if (currentView === 'upload' || currentView === 'communities') renderCurrentView();
+               return true;
            } catch (err) {
                console.error('[Pipeline] Upload flow failed', err);
                setGenerationUIState({ status: 'error', message: 'Generation failed' });
                setUploadStatus(err.message || 'Upload failed.', true);
                setCreateProgress(100, 'Failed');
                setUploadStep(4, 'error');
-               showToast('Upload failed. Check the status message.', 'error');
-               if (targetCommunity) communityUploadStatus = err.message || 'Upload failed.';
+               showToast('Upload failed', 'error');
+               return false;
            } finally {
                UPLOAD_IN_FLIGHT = false;
-               if (!targetCommunity) PENDING_CREATE_UPLOAD_FILE = null;
+               document.querySelectorAll('#community-upload-btn').forEach(btn => { btn.disabled = false; });
+               paintCreatePreview();
            }
        }
 
        function setupUpload() {
-           const oldInput = document.getElementById('image-upload');
-           if (!oldInput) return;
-           const newInput = oldInput.cloneNode(true);
-           oldInput.parentNode.replaceChild(newInput, oldInput);
-           newInput.addEventListener('change', (e) => {
-               const file = e.target.files && e.target.files[0];
-               if (!file) return;
-               PENDING_CREATE_UPLOAD_FILE = file;
-               setUploadStatus(`Ready to upload: ${file.name}`);
-               setCreateProgress(0, 'Ready');
-               setUploadStep(0, 'running');
-           });
+           const input = document.getElementById('image-upload');
+           const zone = document.getElementById('create-dropzone');
+           if (input) {
+               input.addEventListener('change', (e) => selectCreateFile(e.target.files && e.target.files[0]));
+           }
+           if (zone) {
+               ['dragenter', 'dragover'].forEach(type => zone.addEventListener(type, (e) => {
+                   e.preventDefault();
+                   zone.classList.add('dragging');
+               }));
+               ['dragleave', 'drop'].forEach(type => zone.addEventListener(type, (e) => {
+                   e.preventDefault();
+                   zone.classList.remove('dragging');
+               }));
+               zone.addEventListener('drop', (e) => selectCreateFile(e.dataTransfer?.files?.[0]));
+           }
+           const select = document.getElementById('create-community-select');
+           if (select) {
+               select.addEventListener('change', (e) => {
+                   selectedCommunityName = ensureCommunityExists(e.target.value || 'General');
+                   saveCommunityState();
+               });
+           }
+       }
+
+       function selectCreateFile(file) {
+           if (!file) return;
+           if (!SUPPORTED_IMAGE_TYPES.has(file.type)) {
+               setUploadStatus(`That file type isn't supported (${file.type || 'unknown'}). Use JPG, PNG, WEBP, GIF, or HEIC.`, true);
+               return;
+           }
+           if (file.size > MAX_UPLOAD_BYTES) {
+               setUploadStatus(`That file is too large. The limit is ${Math.round(MAX_UPLOAD_BYTES / (1024 * 1024))} MB.`, true);
+               return;
+           }
+           PENDING_CREATE_UPLOAD_FILE = file;
+           if (CREATE_PREVIEW_URL) URL.revokeObjectURL(CREATE_PREVIEW_URL);
+           CREATE_PREVIEW_URL = URL.createObjectURL(file);
+           setCreateProgress(0, 'Ready to generate');
+           setUploadStep(-1, 'idle');
+           setUploadStatus('');
+           paintCreatePreview();
+       }
+
+       function clearCreateFile() {
+           PENDING_CREATE_UPLOAD_FILE = null;
+           if (CREATE_PREVIEW_URL) URL.revokeObjectURL(CREATE_PREVIEW_URL);
+           CREATE_PREVIEW_URL = null;
+           const input = document.getElementById('image-upload');
+           if (input) input.value = '';
+           paintCreatePreview();
+       }
+
+       function paintCreatePreview() {
+           const zone = document.getElementById('create-dropzone');
+           const preview = document.getElementById('create-preview');
+           const nameEl = document.getElementById('create-file-name');
+           const button = document.getElementById('create-upload-btn');
+           const file = PENDING_CREATE_UPLOAD_FILE;
+           if (zone) zone.classList.toggle('has-file', Boolean(file));
+           if (preview) {
+               preview.innerHTML = file && CREATE_PREVIEW_URL
+                   ? `<img src="${CREATE_PREVIEW_URL}" alt="Selected image preview" onerror="this.remove()">`
+                   : '';
+           }
+           if (nameEl) nameEl.textContent = file ? file.name : 'Drag an image here or click to browse';
+           if (button) button.disabled = !file || UPLOAD_IN_FLIGHT;
        }
 
        async function handleCreateUploadClick() {
            if (!ensureAuthenticated('upload images')) return;
            const input = document.getElementById('image-upload');
-           if (!input) return;
-           const file = PENDING_CREATE_UPLOAD_FILE || (input.files && input.files[0]);
+           const file = PENDING_CREATE_UPLOAD_FILE || (input && input.files && input.files[0]);
            if (!file) {
-               setUploadStatus('Select an image first.', true);
-               setCreateProgress(0, 'No file selected');
+               setUploadStatus('Choose an image first.', true);
                return;
            }
-           await handleImageUpload(file);
-           input.value = '';
-           PENDING_CREATE_UPLOAD_FILE = null;
+           const button = document.getElementById('create-upload-btn');
+           if (button) button.disabled = true;
+           const ok = await handleImageUpload(file);
+           if (ok) clearCreateFile();
+           paintCreatePreview();
        }
 
        function setupCommunityUploadInput() {
-           const oldInput = document.getElementById('community-image-upload');
-           if (!oldInput) return;
-           const newInput = oldInput.cloneNode(true);
-           oldInput.parentNode.replaceChild(newInput, oldInput);
-           newInput.addEventListener('change', (e) => {
+           const input = document.getElementById('community-image-upload');
+           if (!input) return;
+           input.addEventListener('change', (e) => {
                const file = e.target.files && e.target.files[0];
-               if (!file) return;
-               setUploadStatus(`Ready to upload: ${file.name}`);
+               const nameEl = document.getElementById('community-file-name');
+               if (nameEl) nameEl.textContent = file ? file.name : 'Choose an image';
+               if (file) setUploadStatus('');
            });
        }
 
@@ -1769,11 +2279,14 @@
            if (!input) return;
            const file = input.files && input.files[0];
            if (!file) {
-               setUploadStatus('Select an image first.', true);
+               setUploadStatus('Choose an image first.', true);
                return;
            }
-           await handleImageUpload(file, selectedCommunityName);
-           input.value = '';
+           const ok = await handleImageUpload(file, selectedCommunityName);
+           if (ok) {
+               const current = document.getElementById('community-image-upload');
+               if (current) current.value = '';
+           }
        }
 
        function handleCreateCommunity() {
@@ -1782,18 +2295,19 @@
            if (!input) return;
            const name = normalizeCommunityName(input.value);
            if (!name) {
-               communityCreateMessage = 'Community title is required.';
-               renderCurrentView();
+               showToast('Give your community a name first.', 'error');
+               input.focus();
                return;
            }
+           const existed = communities.includes(name);
            ensureCommunityExists(name);
            selectedCommunityName = name;
-           communityCreateMessage = `Community "${name}" is ready.`;
-           showToast(`Community "${name}" is ready`, 'success');
+           showToast(existed ? `Switched to ${name}` : `Created ${name}`, 'success');
            input.value = '';
            saveCommunityState();
            syncCommunitiesToProfile().catch(err => console.warn('[Communities] sync error', err));
            renderCurrentView();
+           renderRail();
        }
 
        function handleCommunitySelection(value) {
@@ -1803,14 +2317,9 @@
        }
 
        async function refreshFeed(showNotice = false) {
-           if (FEED_FETCH_IN_FLIGHT) {
-               FEED_FETCH_QUEUED = true;
-               return;
-           }
+           if (!supabaseClient) return;
            const container = document.getElementById('content-view');
-           const client = getClient();
-           await fetchAndShowMemes(client, container);
-           if (showNotice) setUploadStatus('Feed refreshed.');
+           await fetchAndShowMemes(getClient(), container, { background: !showNotice });
            if (showNotice) showToast('Feed refreshed', 'success');
        }
 
@@ -1818,16 +2327,13 @@
            if (AUTO_REFRESH_TIMER) clearInterval(AUTO_REFRESH_TIMER);
            if (!VISIBILITY_HOOK_SET) {
                document.addEventListener('visibilitychange', () => {
-                   if (!document.hidden) {
-                       if (currentView === 'upload' || currentView === 'communities' || currentView === 'account' || currentView === 'discover') return;
-                       refreshFeed(false).catch(err => console.error('[AutoRefresh]', err));
-                   }
+                   if (document.hidden || UPLOAD_IN_FLIGHT) return;
+                   refreshFeed(false).catch(err => console.error('[AutoRefresh]', err));
                });
                VISIBILITY_HOOK_SET = true;
            }
            AUTO_REFRESH_TIMER = setInterval(() => {
-               if (document.hidden) return;
-               if (currentView === 'upload' || currentView === 'communities' || currentView === 'account' || currentView === 'discover') return;
+               if (document.hidden || UPLOAD_IN_FLIGHT) return;
                refreshFeed(false).catch(err => console.error('[AutoRefresh]', err));
            }, FEED_REFRESH_MS);
        }
@@ -1902,34 +2408,42 @@
            renderCurrentView();
        }
 
-       function handleSaveDisplayName() {
+       async function handleSaveDisplayName() {
            const input = document.getElementById('display-name-input');
            if (!input) return;
-           const value = input.value.trim();
+           const value = input.value.replace(/\s+/g, ' ').trim().slice(0, 40);
            if (!value) {
-               alert('Display name cannot be empty.');
+               showToast('Display name cannot be empty.', 'error');
+               input.focus();
                return;
            }
            saveDisplayName(value);
-           allMemes = allMemes.map(item => isOwnedByCurrentUser(item)
-               ? { ...item, uploaderName: value, uploaderEmail: CURRENT_USER_EMAIL || item.uploaderEmail }
-               : item
-           );
-           generatedMemes = generatedMemes.map(item => isOwnedByCurrentUser(item)
-               ? { ...item, uploaderName: value, uploaderEmail: CURRENT_USER_EMAIL || item.uploaderEmail }
-               : item
-           );
+           allMemes = allMemes.map(item => isOwnedByCurrentUser(item) ? { ...item, uploaderName: value } : item);
+           generatedMemes = generatedMemes.map(item => isOwnedByCurrentUser(item) ? { ...item, uploaderName: value } : item);
            saveGeneratedMemes();
-           ACCOUNT_ACTION_MESSAGE = 'Display name updated across your uploads.';
-           showToast('Display name saved', 'success');
+           updateTopControls();
            renderCurrentView();
+           try {
+               // Store on the auth profile too so the name follows the user across devices
+               // and is picked up by the server when stamping new uploads.
+               const { error } = await getClient().auth.updateUser({ data: { display_name: value } });
+               if (error) throw error;
+               showToast('Display name saved', 'success');
+           } catch (err) {
+               console.warn('[Profile] display name sync failed', err);
+               showToast('Saved on this device, but could not sync to your account.', 'error');
+           }
        }
 
        function clearUploaderSearch() {
            uploaderSearchTerm = '';
+           discoverDirectoryRequestSeq += 1;
            if (discoverSearchDebounceTimer) clearTimeout(discoverSearchDebounceTimer);
            const input = document.getElementById('uploader-search-input');
-           if (input) input.value = '';
+           if (input) {
+               input.value = '';
+               input.focus();
+           }
            discoverDirectory = [];
            discoverDirectoryTotal = 0;
            discoverDirectoryMatchCount = 0;
@@ -1940,16 +2454,18 @@
        }
 
        function setupUploaderSearch() {
-           const oldInput = document.getElementById('uploader-search-input');
-           if (!oldInput) return;
-           const newInput = oldInput.cloneNode(true);
-           oldInput.parentNode.replaceChild(newInput, oldInput);
-           newInput.addEventListener('input', (e) => {
-               uploaderSearchTerm = e.target.value.toLowerCase();
+           const input = document.getElementById('uploader-search-input');
+           if (!input) return;
+           input.addEventListener('input', (e) => {
+               uploaderSearchTerm = e.target.value.trim().toLowerCase();
                if (discoverSearchDebounceTimer) clearTimeout(discoverSearchDebounceTimer);
+               if (!uploaderSearchTerm) {
+                   clearUploaderSearch();
+                   return;
+               }
                discoverSearchDebounceTimer = setTimeout(() => {
                    loadDiscoverDirectory(uploaderSearchTerm);
-               }, 220);
+               }, 300);
            });
        }
 
@@ -1959,121 +2475,134 @@
            if (!countEl || !listEl) return;
 
            if (discoverDirectoryLoading) {
-               countEl.textContent = 'Loading uploader directory...';
-               listEl.innerHTML = `<p class="upload-empty">Looking through Supabase for uploader records...</p>`;
+               countEl.textContent = 'Searching...';
+               listEl.innerHTML = `<div class="feed-skeleton"><div class="skeleton-row"></div><div class="skeleton-row"></div></div>`;
                return;
            }
 
            if (discoverDirectoryError) {
-               countEl.textContent = 'Uploader directory unavailable';
-               listEl.innerHTML = `<p class="upload-empty">${escapeHtml(discoverDirectoryError)}</p>`;
+               countEl.textContent = '';
+               listEl.innerHTML = renderEmptyState("Search isn't available right now", 'Please try again in a moment.', '', 'fa-solid fa-triangle-exclamation');
+               console.warn('[Discover]', discoverDirectoryError);
                return;
            }
 
-           const hasActiveSearch = Boolean(String(uploaderSearchTerm || '').trim());
-           if (!hasActiveSearch) {
-               countEl.textContent = 'Search by name or Columbia email';
-               listEl.innerHTML = `
-                   <div class="discover-empty-state">
-                       <h4>Find an uploader without scrolling a giant list.</h4>
-                       <p>Type a name, UNI, or Columbia email to see who uploaded what.</p>
-                   </div>`;
+           if (!String(uploaderSearchTerm || '').trim()) {
+               countEl.textContent = '';
+               listEl.innerHTML = renderEmptyState('Find people on Brain Rot Central', 'Type a name, UNI, or Columbia email to see what they have uploaded.', '', 'fa-solid fa-user-group');
                return;
            }
 
            const uploaderGroups = Array.isArray(discoverDirectory) ? discoverDirectory : [];
-           countEl.textContent = hasActiveSearch
-               ? `Showing ${uploaderGroups.length} of ${discoverDirectoryMatchCount} matching uploaders`
-               : discoverDirectoryHasMore
-                   ? `Showing ${uploaderGroups.length} of ${discoverDirectoryTotal} uploaders`
-                   : `Showing ${uploaderGroups.length} of ${discoverDirectoryTotal} uploaders`;
+           countEl.textContent = `${uploaderGroups.length} of ${discoverDirectoryMatchCount} matching ${discoverDirectoryMatchCount === 1 ? 'person' : 'people'}`;
            if (!uploaderGroups.length) {
-               listEl.innerHTML = `<p class="upload-empty">No users match that search.</p>`;
+               listEl.innerHTML = renderEmptyState('No people found', 'Try a different name or email.', '', 'fa-solid fa-magnifying-glass');
                return;
            }
 
-           let html = `<div class="uploader-directory">`;
+           let html = `<div class="people-list">`;
            uploaderGroups.forEach(group => {
-               const previews = group.items.slice(0, 4);
-               const safeLabel = escapeHtml(group.label);
+               const items = Array.isArray(group.items) ? group.items : [];
+               const label = String(group.uploaderName || '').trim() && !String(group.uploaderName).includes('@')
+                   ? group.uploaderName
+                   : deriveUploaderNameFromEmail(group.uploaderEmail || group.label || '');
                html += `
-                   <article class="uploader-card">
-                       <div class="uploader-card-head">
-                           <div class="uploader-card-title">${safeLabel}</div>
-                           <div class="uploader-card-meta">${group.totalCaptions} captions · ${group.totalImages} images</div>
-                       </div>
-                       <div class="uploader-preview-grid">`;
-               previews.forEach(item => {
-                   const fallbackGif = "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3R6eW55b3R6eW55b3R6eW55/26hkhKd9CQeRv7lqM/giphy.gif";
-                   const displayUrl = safeUrl(item.imageUrl, fallbackGif);
-                   html += `
-                           <div class="uploader-preview-item">
-                               <img src="${displayUrl}" class="uploader-preview-image" alt="Uploader meme preview" loading="lazy" decoding="async"
-                                    onerror="this.onerror=null; markImageUnavailable('${item.id}', '${item.image_id || ''}', (this.currentSrc || this.src)); this.src='https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3R6eW55b3R6eW55b3R6eW55/26hkhKd9CQeRv7lqM/giphy.gif';">
-                               <div class="uploader-preview-caption">${safePreviewText(item.content || '')}</div>
-                           </div>`;
-               });
-               html += `
+                   <article class="person-card">
+                       <header class="person-head">
+                           ${renderAvatar(label, group.uploaderUserId || group.uploaderEmail || label, 'lg')}
+                           <div class="person-info">
+                               <div class="person-name">${escapeHtml(label)}</div>
+                               <div class="person-sub">${escapeHtml(group.uploaderEmail || group.label || '')}</div>
+                           </div>
+                           <div class="person-stats">
+                               <span><strong>${formatCount(group.totalCaptions)}</strong> captions</span>
+                               <span><strong>${formatCount(group.totalImages)}</strong> images</span>
+                           </div>
+                       </header>
+                       <div class="person-previews">
+                           ${items.slice(0, 4).map(item => `
+                               <figure class="person-preview">
+                                   <img src="${escapeHtml(safeUrl(item.imageUrl, FALLBACK_IMAGE))}" alt="Uploaded meme" loading="lazy" decoding="async" onerror="handleImageError(this)">
+                                   <figcaption>${safePreviewText(item.content || '', 90)}</figcaption>
+                               </figure>`).join('')}
                        </div>
                    </article>`;
            });
            html += `</div>`;
            if (discoverDirectoryHasMore) {
-               html += `<p class="upload-empty">Too many results. Keep typing to narrow the list.</p>`;
+               html += `<p class="feed-end">More people match. Keep typing to narrow the list.</p>`;
            }
            listEl.innerHTML = html;
        }
-      
-       function renderSignedOut(container, searchBar, sidebar, message = '') {
-           CURRENT_USER_ID = null;
-           CURRENT_ACCESS_TOKEN = null;
-           CURRENT_USER_EMAIL = '';
-           CURRENT_UPLOADER_NAME = '';
-           stopAutoRefresh();
-           stopRealtimeSync();
-           searchBar.style.display = 'none';
-           sidebar.style.display = 'none';
-           closeMobileNav();
-           document.body.classList.remove('has-sidebar');
-           container.innerHTML = `
-               <div class="auth-box">
-                   <div class="auth-kicker">SIGN IN</div>
-                   <h2>Brain Rot Central</h2>
-                   <p class="auth-subtext">Sign in with Google to vote, swipe, and generate new captions.</p>
-                   ${message ? `<p class="auth-subtext" style="color:#ffb4d9;">${escapeHtml(message)}</p>` : ''}
-                   <label class="auth-remember">
-                       <input type="checkbox" id="stay-signed-in" ${getStaySignedInPreference() ? 'checked' : ''}>
-                       <span>Keep me signed in on this device</span>
-                   </label>
-                   <button class="login-btn" onclick="signIn()">
-                       <i class="fa-brands fa-google"></i> Sign in with Google
-                   </button>
-                   <div class="auth-hint">Best for your own laptop or phone. Uncheck this on shared computers.</div>
-                   <div class="auth-meta">Callback route: /auth/callback</div>
-               </div>`;
-       }
 
-       function applyPublicBrowseState(searchBar, sidebar) {
+       function applyPublicBrowseState() {
            CURRENT_USER_ID = null;
            CURRENT_ACCESS_TOKEN = null;
            CURRENT_USER_EMAIL = '';
            CURRENT_UPLOADER_NAME = '';
-           stopAutoRefresh();
            stopRealtimeSync();
-           searchBar.style.display = 'block';
-           sidebar.style.display = 'flex';
            closeMobileNav();
-           document.body.classList.add('has-sidebar');
-           currentView = 'grid';
+           communities = ['General'];
+           selectedCommunityName = 'General';
+           communityByCaptionId = {};
+           communityByImageId = {};
+           generatedMemes = [];
+           PENDING_VOTES = {};
+           swipeIndex = 0;
+           swipeHistory = [];
+           if (isAuthOnlyView(currentView)) currentView = 'grid';
            updateSideTabs();
            updateTopControls();
+       }
+
+       function applySignedInState(session) {
+           const isNewUser = CURRENT_USER_ID !== session.user.id;
+           CURRENT_USER_ID = session.user.id;
+           CURRENT_ACCESS_TOKEN = session.access_token || null;
+           setCurrentUserIdentity(session.user);
+           CURRENT_UPLOADER_NAME = getCurrentDisplayName();
+           if (isNewUser) {
+               PENDING_VOTES = {};
+               loadCommunityState();
+               hydrateCommunitiesFromProfile(session.user);
+               restoreGeneratedMemes();
+               restoreSwipeProgress();
+               startRealtimeSync();
+           }
+           updateSideTabs();
+           updateTopControls();
+       }
+
+       async function handleAuthEvent(event, session) {
+           if (event === 'INITIAL_SESSION') return;
+           if (session && (event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED')) {
+               CURRENT_ACCESS_TOKEN = session.access_token || CURRENT_ACCESS_TOKEN;
+               if (event === 'USER_UPDATED') {
+                   setCurrentUserIdentity(session.user);
+                   CURRENT_UPLOADER_NAME = getCurrentDisplayName();
+                   updateTopControls();
+               }
+               return;
+           }
+           const container = document.getElementById('content-view');
+           if (session) {
+               if (session.user.id === CURRENT_USER_ID) {
+                   CURRENT_ACCESS_TOKEN = session.access_token || CURRENT_ACCESS_TOKEN;
+                   return;
+               }
+               applySignedInState(session);
+               closeLoginPrompt();
+               await fetchAndShowMemes(getClient(), container);
+               return;
+           }
+           if (!CURRENT_USER_ID) return;
+           applyPublicBrowseState();
+           await fetchAndShowMemes(getClient(), container);
        }
 
        async function renderApp() {
            applyClientMode();
            const container = document.getElementById('content-view');
-           const searchBar = document.querySelector('.search-wrapper');
-           const sidebar = document.getElementById('sidebar');
            const client = await ensureClientReady();
 
            let session = null;
@@ -2081,67 +2610,83 @@
                const first = await withTimeout(client.auth.getSession(), 9000, 'auth.getSession');
                session = first?.data?.session || null;
            } catch (sessionErr) {
-               const msg = String(sessionErr && sessionErr.message ? sessionErr.message : sessionErr);
-               console.warn('[Auth] getSession failed, retrying once:', msg);
+               console.warn('[Auth] getSession failed, retrying once:', sessionErr);
                try {
                    await new Promise(resolve => setTimeout(resolve, 250));
                    const second = await withTimeout(client.auth.getSession(), 9000, 'auth.getSession retry');
                    session = second?.data?.session || null;
                } catch (retryErr) {
-                   const retryMsg = String(retryErr && retryErr.message ? retryErr.message : retryErr);
-                   console.error('[Auth] getSession retry failed:', retryMsg);
-                   logMsg(`Auth session unavailable: ${retryMsg}`, 'red');
-                   renderSignedOut(container, searchBar, sidebar, 'Session check timed out. Please refresh and sign in again.');
-                   return;
+                   console.error('[Auth] getSession retry failed:', retryErr);
+                   showToast("We couldn't restore your session. Please sign in again.", 'error');
                }
-           }
-          
-           if (session) {
-               CURRENT_USER_ID = session.user.id;
-               CURRENT_ACCESS_TOKEN = session.access_token || null;
-               setCurrentUserIdentity(session.user);
-               CURRENT_UPLOADER_NAME = getCurrentDisplayName();
-               loadCommunityState();
-               await hydrateCommunitiesFromProfile(session.user);
-               sidebar.style.display = 'flex';
-               closeMobileNav();
-                document.body.classList.add('has-sidebar');
-               startAutoRefresh();
-               startRealtimeSync();
-               await fetchAndShowMemes(client, container);
-           } else {
-               applyPublicBrowseState(searchBar, sidebar);
-               await fetchAndShowMemes(client, container);
            }
 
-           client.auth.onAuthStateChange(async (_event, currentSession) => {
-               if (currentSession) {
-                   CURRENT_USER_ID = currentSession.user.id;
-                   CURRENT_ACCESS_TOKEN = currentSession.access_token || null;
-                   setCurrentUserIdentity(currentSession.user);
-                   CURRENT_UPLOADER_NAME = getCurrentDisplayName();
-                   loadCommunityState();
-                   await hydrateCommunitiesFromProfile(currentSession.user);
-                   sidebar.style.display = 'flex';
-                   closeMobileNav();
-                   document.body.classList.add('has-sidebar');
-                   startAutoRefresh();
-                   startRealtimeSync();
-                   await fetchAndShowMemes(client, container);
-               } else {
-                   applyPublicBrowseState(searchBar, sidebar);
-                   CURRENT_ACCESS_TOKEN = null;
-                   CURRENT_USER_EMAIL = '';
-                   CURRENT_UPLOADER_NAME = '';
-                   closeMobileNav();
-                   stopAutoRefresh();
-                   stopRealtimeSync();
-                   await fetchAndShowMemes(client, container);
-               }
-           });
+           if (session) applySignedInState(session);
+           else applyPublicBrowseState();
+           startAutoRefresh();
+           await fetchAndShowMemes(client, container);
+
+           if (!AUTH_LISTENER_SET) {
+               AUTH_LISTENER_SET = true;
+               client.auth.onAuthStateChange((event, currentSession) => {
+                   // Supabase holds its auth lock while this callback runs, so awaiting other
+                   // Supabase calls here can deadlock. Defer the real work to the next tick.
+                   setTimeout(() => {
+                       handleAuthEvent(event, currentSession).catch(err => console.error('[Auth] state change failed', err));
+                   }, 0);
+               });
+           }
        }
 
-       async function fetchAndShowMemes(client, container) {
+       async function fetchAllVotes(client, pageSize = 1000, maxPages = 25) {
+           const rows = [];
+           for (let page = 0; page < maxPages; page += 1) {
+               const from = page * pageSize;
+               const { data, error } = await client
+                   .from('caption_votes')
+                   .select('caption_id,profile_id,vote_value')
+                   .order('caption_id', { ascending: true })
+                   .order('profile_id', { ascending: true })
+                   .range(from, from + pageSize - 1);
+               if (error) throw error;
+               if (!data || !data.length) break;
+               rows.push(...data);
+               if (data.length < pageSize) break;
+           }
+           return rows;
+       }
+
+       function rebuildVoteStats(rows) {
+           const next = {};
+           (rows || []).forEach(vote => {
+               const id = vote.caption_id;
+               if (!id) return;
+               const value = Number(vote.vote_value) || 0;
+               if (!next[id]) next[id] = { total: 0, myVote: 0 };
+               next[id].total += value;
+               if (CURRENT_USER_ID && vote.profile_id === CURRENT_USER_ID) next[id].myVote = value;
+           });
+           // Keep optimistic votes that the server has not reflected yet, so a refresh that
+           // races a vote write does not make the button flicker back.
+           const now = Date.now();
+           Object.entries(PENDING_VOTES).forEach(([id, pending]) => {
+               if (now - pending.at > PENDING_VOTE_TTL_MS) {
+                   delete PENDING_VOTES[id];
+                   return;
+               }
+               if (!next[id]) next[id] = { total: 0, myVote: 0 };
+               if (next[id].myVote === pending.value) {
+                   delete PENDING_VOTES[id];
+                   return;
+               }
+               next[id].total += pending.value - next[id].myVote;
+               next[id].myVote = pending.value;
+           });
+           voteStats = next;
+       }
+
+       async function fetchAndShowMemes(client, container, options = {}) {
+           const background = Boolean(options.background);
            if (FEED_FETCH_IN_FLIGHT) {
                FEED_FETCH_QUEUED = true;
                return;
@@ -2175,53 +2720,47 @@
                    try {
                        imageUrlById = await fetchImagesByIds(client, captions.map(c => c.image_id));
                    } catch (error) {
-                       logMsg("Error images: " + error.message, "red");
+                       console.warn('[Feed] image lookup failed', error);
                        imageUrlById = {};
                    }
                }
 
-               const localVotes = JSON.parse(localStorage.getItem('my_votes_v1') || '{}');
-               const localKeys = Object.keys(localVotes);
-
-               const { data: allVotes } = await client.from('caption_votes').select('*').limit(2000);
-
-               voteStats = {};
-
-               if (allVotes) {
-                   allVotes.forEach(v => {
-                       if (!voteStats[v.caption_id]) voteStats[v.caption_id] = { total: 0, myVote: 0 };
-                       if (v.profile_id !== CURRENT_USER_ID) {
-                           voteStats[v.caption_id].total += parseInt(v.vote_value);
-                       }
-                   });
+               try {
+                   rebuildVoteStats(await fetchAllVotes(client));
+               } catch (voteError) {
+                   console.warn('[Feed] votes unavailable', voteError);
                }
 
-               localKeys.forEach(captionId => {
-                   if (!voteStats[captionId]) voteStats[captionId] = { total: 0, myVote: 0 };
-                   const myVal = Number(localVotes[captionId]);
-                   voteStats[captionId].myVote = myVal;
-                   voteStats[captionId].total += myVal;
+               allMemes = captions.map(item => {
+                   const imageUrl = imageUrlById[String(item.image_id || '').trim()]
+                       || imageUrlById[normalizeImageId(item.image_id)]
+                       || item.image_url || item.cdn_url || item.public_url || item.url || null;
+                   return {
+                       ...item,
+                       imageUrl,
+                       imageUnavailable: Boolean(imageUrl) && BROKEN_IMAGE_KEYS.has(normalizeImageId(imageUrl)),
+                       ...extractUploaderIdentity(item)
+                   };
                });
-
-               allMemes = captions.map(item => ({
-                   ...item,
-                   imageUrl: imageUrlById[String(item.image_id || '').trim()] || imageUrlById[normalizeImageId(item.image_id)] || item.image_url || item.cdn_url || item.public_url || item.url || null,
-                   imageUnavailable: [imageUrlById[String(item.image_id || '').trim()] || imageUrlById[normalizeImageId(item.image_id)] || item.image_url || item.cdn_url || item.public_url || item.url || null]
-                       .map(normalizeImageId)
-                       .filter(Boolean)
-                       .some((key) => BROKEN_IMAGE_KEYS.has(key)),
-                   ...extractUploaderIdentity(item)
-               }));
                allMemes = applyCommunityMetadata(dedupeMemes(allMemes));
-
-               restoreGeneratedMemes();
                generatedMemes = applyCommunityMetadata(generatedMemes);
 
-               restoreSwipeProgress();
+               const firstLoad = !FEED_LOADED;
+               FEED_LOADED = true;
                updateSideTabs();
                updateTopControls();
-               renderCurrentView(container);
-               setupSearch(container);
+
+               // Foreground loads re-render. Background refreshes must not wipe what the user
+               // is doing (typing, picking a file, mid-swipe), so they only patch vote counts.
+               if (firstLoad || !background) {
+                   renderCurrentView(container);
+                   return;
+               }
+               patchVisibleVoteUI();
+               if (currentView === 'grid' && FEED_SORT === 'latest' && !currentSearchTerm) {
+                   const topId = getFilteredMemes()[0]?.id || null;
+                   if (topId && LAST_RENDERED_TOP_ID && topId !== LAST_RENDERED_TOP_ID) showNewPostsPill();
+               }
            } catch (error) {
                const msg = String(error && error.message ? error.message : error);
                const isLockTimeout = msg.includes('Navigator LockManager') || msg.includes('timed out waiting') || msg.includes('lock:sb-');
@@ -2230,7 +2769,17 @@
                    FEED_FETCH_QUEUED = true;
                    return;
                }
-               logMsg("Error captions: " + msg, "red");
+               console.error('[Feed] load failed', error);
+               if (!FEED_LOADED && container) {
+                   container.innerHTML = renderEmptyState(
+                       "Couldn't load the feed",
+                       'Check your connection and try again.',
+                       `<button class="btn btn-primary" onclick="refreshFeed(true)"><i class="fa-solid fa-rotate"></i> Try again</button>`,
+                       'fa-solid fa-triangle-exclamation'
+                   );
+               } else if (!background) {
+                   showToast("Couldn't refresh the feed. Please try again.", 'error');
+               }
            } finally {
                FEED_FETCH_IN_FLIGHT = false;
                if (FEED_FETCH_QUEUED) {
@@ -2243,160 +2792,134 @@
        }
 
        function renderCurrentView(container = document.getElementById('content-view')) {
+           if (!container) return;
            const accessMessage = getViewAccessMessage(currentView);
            if (accessMessage) {
-               showLoginPrompt(accessMessage);
                currentView = 'grid';
                updateSideTabs();
-               updateTopControls();
            }
-           if (currentView === 'upload') {
-               renderUploadView(container);
-               return;
+           if (GRID_OBSERVER && currentView !== 'grid') {
+               GRID_OBSERVER.disconnect();
+               GRID_OBSERVER = null;
            }
-           if (currentView === 'account') {
-               renderAccountView(container);
-               return;
-           }
-           if (currentView === 'discover') {
-               renderDiscoverView(container);
-               return;
-           }
-           if (currentView === 'communities') {
-               renderCommunitiesView(container);
-               return;
-           }
+           if (currentView !== 'grid') removeNewPostsPill();
+           if (currentView === 'upload') return renderUploadView(container);
+           if (currentView === 'account') return renderAccountView(container);
+           if (currentView === 'discover') return renderDiscoverView(container);
+           if (currentView === 'communities') return renderCommunitiesView(container);
            const memes = getFilteredMemes();
            if (currentView === 'swipe') renderSwipe(memes, container);
            else renderGrid(memes, container);
        }
 
+       function renderCommunityOptions() {
+           return communities
+               .map(name => `<option value="${escapeHtml(name)}" ${name === selectedCommunityName ? 'selected' : ''}>${escapeHtml(name)}</option>`)
+               .join('');
+       }
+
        function renderUploadView(container) {
            const generatedCount = generatedMemes.length;
-           let html = `
-               ${renderHeaderActions()}
-               <section class="upload-view-panel">
-                   <div class="gen-status-panel">
-                       <div class="gen-status-row">
-                           <span id="gen-status-dot" class="gen-status-dot idle" aria-hidden="true"></span>
-                           <span id="gen-status-text">Generation: Waiting for a new upload</span>
+           container.innerHTML = `
+               ${renderPageHeader('Create', 'Upload an image and the caption pipeline will write meme captions for it.')}
+               <section class="panel create-panel">
+                   <label class="dropzone" for="image-upload" id="create-dropzone">
+                       <input type="file" id="image-upload" class="visually-hidden" accept="image/jpeg,image/jpg,image/png,image/webp,image/gif,image/heic">
+                       <div class="dropzone-preview" id="create-preview"></div>
+                       <div class="dropzone-copy">
+                           <span class="dropzone-icon"><i class="fa-regular fa-image" aria-hidden="true"></i></span>
+                           <strong id="create-file-name">Drag an image here or click to browse</strong>
+                           <span>JPG, PNG, WEBP, GIF or HEIC, up to 10 MB</span>
                        </div>
-                       <div class="gen-status-meta">
-                           <span id="gen-model-tag">Model: caption-pipeline-v1</span>
-                           <span id="gen-updated-time">Updated: n/a</span>
-                       </div>
-                   </div>
-                   <div class="upload-wrapper">
-                       <label class="upload-label" for="image-upload">Upload a New Image</label>
-                       <input
-                           type="file"
-                           id="image-upload"
-                           accept="image/jpeg,image/jpg,image/png,image/webp,image/gif,image/heic"
-                       >
-                       <button class="logout-btn" id="create-upload-btn">
-                           <i class="fa-solid fa-cloud-arrow-up"></i> Upload Image
+                   </label>
+                   <div class="create-row">
+                       <label class="field-inline" for="create-community-select">
+                           <span>Post to</span>
+                           <select id="create-community-select" class="input input-sm">${renderCommunityOptions()}</select>
+                       </label>
+                       <button class="btn btn-primary" id="create-upload-btn" disabled>
+                           <i class="fa-solid fa-wand-magic-sparkles"></i> Generate captions
                        </button>
-                       ${renderUploadSteps()}
-                       <div class="upload-progress-track" aria-hidden="true">
-                           <div id="upload-progress-fill" class="upload-progress-fill"></div>
-                       </div>
-                       <div id="upload-progress-text" class="upload-progress-text">0% · Waiting</div>
-                       <div id="upload-status" class="upload-status"></div>
                    </div>
+                   ${renderUploadProgress()}
+                   <div id="upload-status" class="upload-status" role="status" hidden></div>
                </section>
-               <section class="upload-results">
-                   <h3 class="upload-results-title">Generated Captions (${generatedCount})</h3>`;
-
-           if (!generatedCount) {
-               html += `<p class="upload-empty">Upload an image and fresh caption options will appear here.</p>`;
-           } else {
-               html += '<ul>';
-               generatedMemes.forEach(item => {
-                   const fallbackGif = "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3R6eW55b3R6eW55b3R6eW55/26hkhKd9CQeRv7lqM/giphy.gif";
-                   const displayUrl = safeUrl(item.imageUrl, fallbackGif);
-                   const safeContent = safePreviewText(item.content);
-                   const safeShortId = escapeHtml(String(item.id || '').substring(0, 4));
-
-                   const stats = voteStats[item.id] || { total: 0, myVote: 0 };
-                   const upActive = stats.myVote === 1 ? 'active up' : '';
-                   const downActive = stats.myVote === -1 ? 'active down' : '';
-
-                   html += `
-                   <li id="card-${item.id}">
-                       <img src="${displayUrl}" class="meme-image" alt="Meme" loading="lazy" decoding="async"
-                            onerror="this.onerror=null; markImageUnavailable('${item.id}', '${item.image_id || ''}', (this.currentSrc || this.src)); this.src='${fallbackGif}';">
-                       <div class="card-content">${safeContent}</div>
-                       ${renderAIMeta(item)}
-                       ${renderCommunityMeta(item)}
-                       ${renderUploaderMeta(item)}
-                       <div class="actions">
-                           <div class="vote-controls">
-                               <button class="vote-btn ${upActive} up-btn" onclick="handleVote('${item.id}', 1)">
-                                   <i class="fa-solid fa-arrow-up"></i>
-                               </button>
-                               <span class="vote-count" id="count-${item.id}">${stats.total}</span>
-                               <button class="vote-btn ${downActive} down-btn" onclick="handleVote('${item.id}', -1)">
-                                   <i class="fa-solid fa-arrow-down"></i>
-                               </button>
-                           </div>
-                           <small style="color:#aaa;">ID: ${safeShortId}</small>
-                       </div>
-                   </li>`;
-               });
-               html += '</ul>';
-           }
-
-           html += '</section>';
-           container.innerHTML = html;
-           paintGenerationUIState();
+               <section class="section">
+                   <div class="section-head">
+                       <h2>Your generated captions</h2>
+                       <span class="count-chip">${generatedCount}</span>
+                   </div>
+                   ${generatedCount
+                       ? `<div class="feed">${generatedMemes.map(item => renderPostCard(item)).join('')}</div>`
+                       : renderEmptyState('Nothing here yet', 'Captions you generate will show up here.', '', 'fa-solid fa-wand-magic-sparkles')}
+               </section>`;
            setupUpload();
+           paintCreatePreview();
+           restoreUploadUI();
            const createUploadBtn = document.getElementById('create-upload-btn');
            if (createUploadBtn) createUploadBtn.addEventListener('click', handleCreateUploadClick);
        }
 
        function renderAccountView(container) {
            const ownedUploads = getOwnedUploads();
-           const displayName = getCurrentDisplayName();
-           const safeEmail = escapeHtml(CURRENT_USER_EMAIL || 'Not available');
+           const displayName = getCurrentDisplayName() || 'You';
+           const captionCount = ownedUploads.reduce((sum, group) => sum + group.captions.length, 0);
            const safeDisplayName = escapeHtml(displayName);
-           const safeAccountMessage = ACCOUNT_ACTION_MESSAGE ? escapeHtml(ACCOUNT_ACTION_MESSAGE) : '';
            let html = `
-               ${renderHeaderActions(false)}
-               <section class="account-panel">
-                   <h3 class="account-title">Your Account</h3>
-                   <div class="account-row"><strong>Email:</strong> <span>${safeEmail}</span></div>
-                   <div class="account-row">
-                       <strong>Display name:</strong>
-                       <div class="account-name-controls">
-                           <input id="display-name-input" class="account-name-input" value="${safeDisplayName}" />
-                           <button class="logout-btn" onclick="handleSaveDisplayName()">
-                               <i class="fa-solid fa-floppy-disk"></i> Save
-                           </button>
+               ${renderPageHeader('Profile')}
+               <section class="panel profile-card">
+                   ${renderAvatar(displayName, CURRENT_USER_ID, 'xl')}
+                   <div class="profile-info">
+                       <h2>${safeDisplayName}</h2>
+                       <p>${escapeHtml(CURRENT_USER_EMAIL || '')}</p>
+                       <div class="profile-stats">
+                           <span><strong>${formatCount(ownedUploads.length)}</strong> uploads</span>
+                           <span><strong>${formatCount(captionCount)}</strong> captions</span>
+                           <span><strong>${formatCount(communities.length)}</strong> communities</span>
                        </div>
                    </div>
-                   ${safeAccountMessage ? `<div class="account-message">${safeAccountMessage}</div>` : ''}
                </section>
-               <section class="account-panel">
-                   <h3 class="account-title">Your Uploads (${ownedUploads.length})</h3>`;
+               <section class="panel">
+                   <h3 class="panel-title">Display name</h3>
+                   <p class="panel-help">Shown on your posts instead of your email address.</p>
+                   <form class="inline-form" onsubmit="event.preventDefault(); handleSaveDisplayName();">
+                       <input id="display-name-input" class="input" maxlength="40" value="${safeDisplayName}" aria-label="Display name" autocomplete="nickname">
+                       <button class="btn btn-primary" type="submit">Save</button>
+                   </form>
+                   ${ACCOUNT_ACTION_MESSAGE ? `<p class="panel-note">${escapeHtml(ACCOUNT_ACTION_MESSAGE)}</p>` : ''}
+               </section>
+               <section class="section">
+                   <div class="section-head">
+                       <h2>Your uploads</h2>
+                       <span class="count-chip">${ownedUploads.length}</span>
+                   </div>`;
 
            if (!ownedUploads.length) {
-               html += `<p class="upload-empty">No uploads found for this account yet.</p>`;
+               html += renderEmptyState(
+                   'No uploads yet',
+                   'Upload an image to generate your first captions.',
+                   `<button class="btn btn-primary" onclick="goToCreate()"><i class="fa-solid fa-plus"></i> Upload an image</button>`,
+                   'fa-regular fa-image'
+               );
            } else {
-               html += `<div class="account-upload-list">`;
+               html += `<div class="upload-grid">`;
                ownedUploads.forEach(group => {
-                   const preview = group.imageUrl || "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3R6eW55b3R6eW55b3R6eW55/26hkhKd9CQeRv7lqM/giphy.gif";
-                   const safePreview = safeUrl(preview, preview);
-                   const safeImageId = escapeHtml(group.imageId);
+                   const preview = safeUrl(group.imageUrl, FALLBACK_IMAGE);
+                   const firstCaption = group.captions[0]?.content || '';
                    html += `
-                       <article class="account-upload-item">
-                           <img class="account-upload-preview" src="${safePreview}" alt="Upload preview" loading="lazy" decoding="async">
-                           <div class="account-upload-meta">
-                               <div><strong>Image ID:</strong> ${safeImageId}</div>
-                               <div><strong>Captions:</strong> ${group.captions.length}</div>
+                       <article class="upload-tile">
+                           <div class="upload-tile-media">
+                               <img src="${escapeHtml(preview)}" alt="Your upload" loading="lazy" decoding="async" onerror="handleImageError(this)">
                            </div>
-                           <button class="logout-btn danger" onclick="deleteUploadByImageId('${group.imageId}')">
-                               <i class="fa-solid fa-trash"></i> Delete Upload
-                           </button>
+                           <div class="upload-tile-body">
+                               <p>${safePreviewText(firstCaption, 90)}</p>
+                               <div class="upload-tile-foot">
+                                   <span>${group.captions.length} caption${group.captions.length === 1 ? '' : 's'}</span>
+                                   <button class="btn btn-danger-ghost btn-sm" data-delete-image="${escapeHtml(group.imageId)}">
+                                       <i class="fa-regular fa-trash-can"></i> Delete
+                                   </button>
+                               </div>
+                           </div>
                        </article>`;
                });
                html += `</div>`;
@@ -2406,327 +2929,263 @@
        }
 
        function renderDiscoverView(container) {
-           let html = `
-               ${renderHeaderActions(false)}
-               <section class="account-panel">
-                   <h3 class="account-title">Find Other Uploaders</h3>
-                   <p class="section-help">Search first so the page stays fast and readable. Results come from Supabase uploader records.</p>
-                   <div class="account-name-controls">
-                       <input id="uploader-search-input" class="account-name-input" placeholder="Search by name, UNI, or Columbia email..." value="${escapeHtml(uploaderSearchTerm)}">
-                       <button class="logout-btn" onclick="clearUploaderSearch()">
-                           <i class="fa-solid fa-xmark"></i> Clear
-                       </button>
+           container.innerHTML = `
+               ${renderPageHeader('Find People', 'Search Columbia uploaders by name, UNI, or email.')}
+               <section class="panel">
+                   <div class="search-field">
+                       <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                       <input id="uploader-search-input" class="input" type="search" placeholder="Search by name, UNI, or Columbia email" value="${escapeHtml(uploaderSearchTerm)}" aria-label="Search people" autocomplete="off">
                    </div>
-                   <div class="account-row" id="uploader-count-label">Showing 0 of 0 uploaders</div>
-                   <div id="uploader-directory-container"></div>
-               </section>`;
-           container.innerHTML = html;
+                   <div class="panel-help" id="uploader-count-label" aria-live="polite"></div>
+               </section>
+               <div id="uploader-directory-container"></div>`;
            setupUploaderSearch();
            renderUploaderDirectorySection();
            if (String(uploaderSearchTerm || '').trim()) loadDiscoverDirectory(uploaderSearchTerm);
        }
 
        function renderCommunitiesView(container) {
-           const communityOptions = communities
-               .map(name => `<option value="${escapeHtml(name)}" ${name === selectedCommunityName ? 'selected' : ''}>${escapeHtml(name)}</option>`)
-               .join('');
            const communityChips = communities
-               .map(name => `<button class="community-chip ${name === selectedCommunityName ? 'active' : ''}" data-community="${escapeHtml(name)}">${escapeHtml(name)}</button>`)
+               .map(name => `
+                   <button class="community-chip ${name === selectedCommunityName ? 'active' : ''}" data-community="${escapeHtml(name)}" aria-pressed="${name === selectedCommunityName}">
+                       ${renderAvatar(name, name, 'xs')}<span>${escapeHtml(name)}</span>
+                   </button>`)
                .join('');
-           const scopedMemes = allMemes.filter(item => getMemeCommunity(item) === selectedCommunityName);
+           const scopedMemes = allMemes.filter(item => getMemeCommunity(item) === selectedCommunityName && !hasLikelyMissingImage(item));
+           const safeSelected = escapeHtml(selectedCommunityName);
 
            let html = `
-               ${renderHeaderActions(false)}
-               <section class="account-panel">
-                   <h3 class="account-title">Communities</h3>
-                   <div class="account-name-controls">
-                       <input id="community-title-input" class="account-name-input" placeholder="Community title (e.g. Campus Dogs)">
-                       <button class="logout-btn" id="create-community-btn">
-                           <i class="fa-solid fa-plus"></i> Create
-                       </button>
-                   </div>
-                   <div class="community-controls">
-                       <label for="community-select">Active community</label>
-                       <select id="community-select" class="account-name-input">${communityOptions}</select>
-                       <div class="community-chip-row" id="community-chip-row">${communityChips}</div>
-                   </div>
-                   <div class="upload-wrapper">
-                       <label class="upload-label" for="community-image-upload">Upload to ${escapeHtml(selectedCommunityName)}</label>
-                       <input type="file" id="community-image-upload" accept="image/jpeg,image/jpg,image/png,image/webp,image/gif,image/heic">
-                       <button class="logout-btn" id="community-upload-btn">
-                           <i class="fa-solid fa-cloud-arrow-up"></i> Upload to Community
-                       </button>
-                       ${renderUploadSteps()}
-                       <div class="upload-status" id="community-upload-status">${escapeHtml(communityUploadStatus || '')}</div>
-                   </div>
-                   ${communityCreateMessage ? `<div class="account-message">${escapeHtml(communityCreateMessage)}</div>` : ''}
-               </section>
-               <section class="account-panel">
-                   <h3 class="account-title">${escapeHtml(selectedCommunityName)} Feed (${scopedMemes.length})</h3>`;
+               ${renderPageHeader('Communities', 'Group your uploads into spaces and browse what has been posted to each one.')}
+               <div class="community-chip-row" id="community-chip-row" aria-label="Your communities">${communityChips}</div>
+               <div class="panel-grid">
+                   <section class="panel">
+                       <h3 class="panel-title">New community</h3>
+                       <p class="panel-help">Give it a short, memorable name.</p>
+                       <form class="inline-form" id="create-community-form">
+                           <input id="community-title-input" class="input" maxlength="48" placeholder="e.g. Campus Dogs" aria-label="Community name">
+                           <button class="btn btn-secondary" type="submit" id="create-community-btn"><i class="fa-solid fa-plus"></i> Create</button>
+                       </form>
+                   </section>
+                   <section class="panel">
+                       <h3 class="panel-title">Post to ${safeSelected}</h3>
+                       <p class="panel-help">Upload an image and its captions will be filed here.</p>
+                       <div class="inline-form">
+                           <label class="file-picker" for="community-image-upload">
+                               <input type="file" id="community-image-upload" class="visually-hidden" accept="image/jpeg,image/jpg,image/png,image/webp,image/gif,image/heic">
+                               <i class="fa-regular fa-image" aria-hidden="true"></i>
+                               <span id="community-file-name">Choose an image</span>
+                           </label>
+                           <button class="btn btn-primary" id="community-upload-btn"><i class="fa-solid fa-cloud-arrow-up"></i> Upload</button>
+                       </div>
+                       ${renderUploadProgress()}
+                       <div class="upload-status" id="community-upload-status" role="status" hidden></div>
+                   </section>
+               </div>
+               <section class="section">
+                   <div class="section-head">
+                       <h2>${safeSelected}</h2>
+                       <span class="count-chip">${scopedMemes.length}</span>
+                   </div>`;
 
            if (!scopedMemes.length) {
-               html += `<p class="upload-empty">No uploads in this community yet.</p>`;
+               html += renderEmptyState('No posts yet', `Upload an image above to start ${selectedCommunityName}.`, '', 'fa-solid fa-users');
            } else {
-               html += '<ul>';
-               scopedMemes.slice(0, 60).forEach(item => {
-                   const fallbackGif = "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3R6eW55b3R6eW55b3R6eW55/26hkhKd9CQeRv7lqM/giphy.gif";
-                   const displayUrl = safeUrl(item.imageUrl, fallbackGif);
-                   const safeContent = safePreviewText(item.content);
-                   const safeShortId = escapeHtml(String(item.id || '').substring(0, 4));
-                   const stats = voteStats[item.id] || { total: 0, myVote: 0 };
-                   const upActive = stats.myVote === 1 ? 'active up' : '';
-                   const downActive = stats.myVote === -1 ? 'active down' : '';
-
-                   html += `
-                       <li id="card-${item.id}">
-                           <img src="${displayUrl}" class="meme-image" alt="Meme" loading="lazy" decoding="async"
-                                onerror="this.onerror=null; markImageUnavailable('${item.id}', '${item.image_id || ''}', (this.currentSrc || this.src)); this.src='${fallbackGif}';">
-                           <div class="card-content">${safeContent}</div>
-                           ${renderAIMeta(item)}
-                           ${renderCommunityMeta(item)}
-                           ${renderUploaderMeta(item)}
-                           <div class="actions">
-                               <div class="vote-controls">
-                                   <button class="vote-btn ${upActive} up-btn" onclick="handleVote('${item.id}', 1)">
-                                       <i class="fa-solid fa-arrow-up"></i>
-                                   </button>
-                                   <span class="vote-count" id="count-${item.id}">${stats.total}</span>
-                                   <button class="vote-btn ${downActive} down-btn" onclick="handleVote('${item.id}', -1)">
-                                       <i class="fa-solid fa-arrow-down"></i>
-                                   </button>
-                               </div>
-                               <small style="color:#aaa;">ID: ${safeShortId}</small>
-                           </div>
-                       </li>`;
-               });
-               html += '</ul>';
+               html += `<div class="feed">${scopedMemes.slice(0, 60).map(item => renderPostCard(item)).join('')}</div>`;
            }
-
            html += '</section>';
            container.innerHTML = html;
 
-           const createBtn = document.getElementById('create-community-btn');
-           const selectEl = document.getElementById('community-select');
-           const titleInput = document.getElementById('community-title-input');
+           const form = document.getElementById('create-community-form');
            const uploadBtn = document.getElementById('community-upload-btn');
-           if (createBtn) createBtn.addEventListener('click', handleCreateCommunity);
+           if (form) form.addEventListener('submit', (e) => {
+               e.preventDefault();
+               handleCreateCommunity();
+           });
            if (uploadBtn) uploadBtn.addEventListener('click', handleCommunityUploadClick);
-           if (selectEl) selectEl.addEventListener('change', (e) => handleCommunitySelection(e.target.value));
-           const chipButtons = document.querySelectorAll('#community-chip-row .community-chip');
-           chipButtons.forEach(btn => {
+           document.querySelectorAll('#community-chip-row .community-chip').forEach(btn => {
                btn.addEventListener('click', () => handleCommunitySelection(btn.dataset.community || 'General'));
            });
-           if (titleInput) {
-               titleInput.addEventListener('keydown', (e) => {
-                   if (e.key === 'Enter') handleCreateCommunity();
-               });
-           }
            setupCommunityUploadInput();
+           restoreUploadUI();
        }
 
        function renderGrid(memes, container) {
-           if (memes.length === 0) {
-               container.innerHTML = `<p style="text-align:center;">No captions match your current filter.</p>`;
+           const resultCount = memes.length;
+           const toolbar = `
+               <div class="feed-toolbar">
+                   <div class="segmented" role="tablist" aria-label="Sort feed">
+                       <button role="tab" aria-selected="${FEED_SORT === 'latest'}" class="${FEED_SORT === 'latest' ? 'active' : ''}" onclick="setFeedSort('latest')">
+                           <i class="fa-regular fa-clock" aria-hidden="true"></i> Latest
+                       </button>
+                       <button role="tab" aria-selected="${FEED_SORT === 'top'}" class="${FEED_SORT === 'top' ? 'active' : ''}" onclick="setFeedSort('top')">
+                           <i class="fa-solid fa-fire" aria-hidden="true"></i> Top
+                       </button>
+                   </div>
+                   ${currentSearchTerm ? `
+                       <div class="search-summary">
+                           ${resultCount} result${resultCount === 1 ? '' : 's'} for <strong>&ldquo;${escapeHtml(currentSearchTerm)}&rdquo;</strong>
+                           <button class="link-btn" onclick="clearSearch()">Clear</button>
+                       </div>` : ''}
+               </div>`;
+           const intro = currentSearchTerm ? '' : renderOnboardingCard();
+
+           if (!resultCount) {
+               LAST_RENDERED_TOP_ID = null;
+               container.innerHTML = intro + toolbar + (currentSearchTerm
+                   ? renderEmptyState('No captions found', 'Try a different word or phrase.', `<button class="btn btn-secondary" onclick="clearSearch()">Clear search</button>`, 'fa-solid fa-magnifying-glass')
+                   : renderEmptyState('No captions yet', 'Be the first to upload an image and generate captions.', `<button class="btn btn-primary" onclick="goToCreate()"><i class="fa-solid fa-plus"></i> Upload an image</button>`, 'fa-regular fa-image'));
                return;
            }
+
            const visibleMemes = memes.slice(0, gridVisibleCount);
-           const hasMore = memes.length > visibleMemes.length;
-
-           let html = `
-               ${renderHeaderActions()}
-               ${renderOnboardingCard()}
-               <ul>`;
-          
-           visibleMemes.forEach(item => {
-               const fallbackGif = "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3R6eW55b3R6eW55b3R6eW55/26hkhKd9CQeRv7lqM/giphy.gif";
-               const displayUrl = safeUrl(item.imageUrl, fallbackGif);
-               const safeContent = safePreviewText(item.content);
-               const safeShortId = escapeHtml(String(item.id || '').substring(0, 4));
-              
-               const stats = voteStats[item.id] || { total: 0, myVote: 0 };
-               const upActive = stats.myVote === 1 ? 'active up' : '';
-               const downActive = stats.myVote === -1 ? 'active down' : '';
-
-               html += `
-                   <li id="card-${item.id}">
-                       <img src="${displayUrl}" class="meme-image" alt="Meme" loading="lazy" decoding="async"
-                            onerror="this.onerror=null; markImageUnavailable('${item.id}', '${item.image_id || ''}', (this.currentSrc || this.src)); this.src='${fallbackGif}';">
-                      
-                       <div class="card-content">${safeContent}</div>
-                       ${renderAIMeta(item)}
-                       ${renderCommunityMeta(item)}
-                       ${renderUploaderMeta(item)}
-
-                       <div class="actions">
-                           <div class="vote-controls">
-                               <button class="vote-btn ${upActive} up-btn" onclick="handleVote('${item.id}', 1)">
-                                   <i class="fa-solid fa-arrow-up"></i>
-                               </button>
-                              
-                               <span class="vote-count" id="count-${item.id}">${stats.total}</span>
-                              
-                               <button class="vote-btn ${downActive} down-btn" onclick="handleVote('${item.id}', -1)">
-                                   <i class="fa-solid fa-arrow-down"></i>
-                               </button>
-                           </div>
-                           <small style="color:#aaa;">ID: ${safeShortId}</small>
-                       </div>
-                   </li>`;
-           });
-           html += `</ul>`;
-           if (hasMore) {
-               html += `
-                   <div class="load-more-wrap">
-                       <button class="load-more-btn" onclick="loadMoreGrid()">
-                           Load more captions (${memes.length - visibleMemes.length} left)
-                       </button>
-                   </div>`;
-           }
+           LAST_RENDERED_TOP_ID = memes[0]?.id || null;
+           let html = `${intro}${toolbar}<div class="feed">`;
+           html += visibleMemes.map((item, index) => renderPostCard(item, { eager: index < 2 })).join('');
+           html += `</div>`;
+           html += memes.length > visibleMemes.length
+               ? `<div class="load-more-wrap" id="load-more-sentinel"><button class="btn btn-secondary" onclick="loadMoreGrid()">Show more</button></div>`
+               : `<p class="feed-end">You're all caught up.</p>`;
            container.innerHTML = html;
+           removeNewPostsPill();
+           observeLoadMore();
        }
 
        function renderSwipe(memes, container) {
-           if (memes.length === 0) {
-               container.innerHTML = `<p style="text-align:center;">No captions match your current filter.</p>`;
+           const header = renderPageHeader('Quick Vote', 'Rate captions one at a time. Swipe, tap a side of the card, or use your arrow keys.');
+           if (!memes.length) {
+               container.innerHTML = header + renderEmptyState(
+                   currentSearchTerm ? 'No captions found' : 'Nothing to rate yet',
+                   currentSearchTerm ? 'Try a different search.' : 'Check back once new captions are posted.',
+                   currentSearchTerm ? `<button class="btn btn-secondary" onclick="clearSearch()">Clear search</button>` : '',
+                   'fa-solid fa-bolt'
+               );
                return;
            }
 
            if (swipeIndex < 0) swipeIndex = 0;
            if (swipeIndex >= memes.length) {
-               container.innerHTML = `
-                   ${renderHeaderActions()}
-                   <div class="swipe-panel">
-                       <div class="swipe-hint">Deck complete. You rated this whole set.</div>
-                       <div class="swipe-end-actions">
-                           <button class="logout-btn" onclick="rewindSwipe()">
-                               <i class="fa-solid fa-arrow-left"></i> Undo Last Vote
-                           </button>
-                           <button class="logout-btn" onclick="restartSwipeDeck()">
-                               <i class="fa-solid fa-rotate-left"></i> Start Over
-                           </button>
-                       </div>
-                   </div>`;
+               container.innerHTML = header + renderEmptyState(
+                   "You're all caught up",
+                   "You've rated every caption in this set.",
+                   `<button class="btn btn-secondary" onclick="rewindSwipe()" ${swipeHistory.length ? '' : 'disabled'}><i class="fa-solid fa-rotate-left"></i> Undo last vote</button>
+                    <button class="btn btn-primary" onclick="restartSwipeDeck()">Start over</button>`,
+                   'fa-solid fa-flag-checkered'
+               );
                return;
            }
 
            const item = memes[swipeIndex];
-           const fallbackGif = "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3R6eW55b3R6eW55b3R6eW55/26hkhKd9CQeRv7lqM/giphy.gif";
-           const displayUrl = safeUrl(item.imageUrl, fallbackGif);
-           const safeContent = safePreviewText(item.content);
+           const safeId = escapeHtml(item.id);
+           const displayUrl = safeUrl(item.imageUrl, FALLBACK_IMAGE);
            const stats = voteStats[item.id] || { total: 0, myVote: 0 };
-           const currentVoteLabel = stats.myVote === 1
-               ? 'Current vote: Upvote'
+           const name = getUploaderDisplayName(item);
+           const community = getMemeCommunity(item);
+           const when = timeAgo(item.created_datetime_utc || item.generatedAtUtc);
+           const currentVote = stats.myVote === 1
+               ? '<span class="vote-status up"><i class="fa-solid fa-heart"></i> You voted funny</span>'
                : stats.myVote === -1
-                   ? 'Current vote: Downvote'
-                   : 'Current vote: Not rated yet';
-           const currentVoteClass = stats.myVote === 1 ? 'up' : stats.myVote === -1 ? 'down' : 'neutral';
-           const swipePercent = Math.round(((swipeIndex + 1) / memes.length) * 100);
+                   ? '<span class="vote-status down"><i class="fa-solid fa-xmark"></i> You voted not funny</span>'
+                   : '<span class="vote-status">Not rated yet</span>';
+           const percent = Math.round(((swipeIndex + 1) / memes.length) * 100);
 
            container.innerHTML = `
-               ${renderHeaderActions()}
-               <div class="swipe-panel">
-                   <div class="swipe-hint">Quick Vote saves the same rating as the grid buttons.</div>
-                   <div class="quickvote-progress">
-                       <div class="quickvote-progress-label">
-                           <span>Progress</span>
-                           <strong>${swipeIndex + 1} / ${memes.length}</strong>
-                       </div>
-                       <div class="quickvote-progress-track">
-                           <div class="quickvote-progress-fill" style="width:${swipePercent}%"></div>
-                       </div>
+               ${header}
+               <div class="swipe-layout">
+                   <div class="swipe-progress">
+                       <div class="swipe-progress-track"><div class="swipe-progress-fill" style="width:${percent}%"></div></div>
+                       <span>${formatCount(swipeIndex + 1)} of ${formatCount(memes.length)}</span>
                    </div>
-                   <div class="quickvote-guide" aria-label="Quick vote instructions">
-                       <div class="quickvote-guide-item reject">
-                           <i class="fa-solid fa-arrow-left"></i>
-                           <span>Tap left side or swipe left</span>
-                           <strong>Downvote</strong>
-                       </div>
-                       <div class="quickvote-guide-item approve">
-                           <i class="fa-solid fa-arrow-right"></i>
-                           <span>Tap right side or swipe right</span>
-                           <strong>Upvote</strong>
-                       </div>
-                   </div>
-                   <div class="swipe-controls">
-                       <button class="logout-btn" onclick="rewindSwipe()">
-                           <i class="fa-solid fa-arrow-left"></i> Undo Vote
-                       </button>
-                   </div>
-                   <div class="swipe-card" id="swipe-card-${item.id}">
-                       <div class="swipe-choice-overlay" aria-hidden="true">
-                           <div class="swipe-choice-zone swipe-choice-zone-left">
-                               <span><i class="fa-solid fa-thumbs-down"></i> Downvote</span>
+                   <article class="swipe-card" id="swipe-card" data-caption-id="${safeId}" aria-label="Caption to rate">
+                       <div class="swipe-stamp like" aria-hidden="true">Funny</div>
+                       <div class="swipe-stamp nope" aria-hidden="true">Nope</div>
+                       <header class="post-header">
+                           ${renderAvatar(name, item.uploaderUserId || item.uploaderEmail || name)}
+                           <div class="post-byline">
+                               <div class="post-author">${escapeHtml(name)}</div>
+                               <div class="post-meta"><span>${escapeHtml(community)}</span>${when ? `<span aria-hidden="true">·</span><span>${escapeHtml(when)}</span>` : ''}</div>
                            </div>
-                           <div class="swipe-choice-zone swipe-choice-zone-right">
-                               <span><i class="fa-solid fa-thumbs-up"></i> Upvote</span>
-                           </div>
+                           ${item.aiGenerated ? `<span class="badge badge-ai"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> AI</span>` : ''}
+                       </header>
+                       <div class="post-media swipe-media">
+                           <img src="${escapeHtml(displayUrl)}" alt="Meme image" loading="eager" decoding="async" draggable="false"
+                                data-image-url="${escapeHtml(item.imageUrl || '')}" onerror="handleImageError(this); setTimeout(() => { if (currentView === 'swipe') renderCurrentView(); }, 400);">
                        </div>
-                       <img src="${displayUrl}" class="meme-image" alt="Meme" loading="eager" decoding="async"
-                            onerror="this.onerror=null; markImageUnavailable('${item.id}', '${item.image_id || ''}', (this.currentSrc || this.src)); this.src='${fallbackGif}';">
-                       <div class="card-content">${safeContent}</div>
-                       ${renderAIMeta(item)}
-                       ${renderCommunityMeta(item)}
-                       ${renderUploaderMeta(item)}
-                       <div class="actions">
-                           <div class="vote-controls">
-                               <span class="vote-count">${stats.total}</span>
-                           </div>
-                           <span class="quickvote-current ${currentVoteClass}">${currentVoteLabel}</span>
-                           <small style="color:#aaa;">${swipeIndex + 1} / ${memes.length}</small>
+                       <p class="swipe-caption">${escapeHtml(item.content)}</p>
+                       <div class="swipe-card-foot">
+                           <span class="swipe-score"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i> ${formatCount(stats.total)}</span>
+                           ${currentVote}
                        </div>
-                   </div>
-                   <div class="quickvote-actions" aria-label="Quick vote buttons">
-                       <button class="quickvote-action reject" onclick="handleSwipeChoice(-1)">
-                           <i class="fa-solid fa-thumbs-down"></i>
-                           <span>Downvote</span>
-                           <small>Not funny</small>
-                       </button>
-                       <button class="quickvote-action approve" onclick="handleSwipeChoice(1)">
-                           <i class="fa-solid fa-thumbs-up"></i>
-                           <span>Upvote</span>
-                           <small>Funny</small>
-                       </button>
+                   </article>
+                   <div class="swipe-actions">
+                       <button class="swipe-action nope" onclick="handleSwipeChoice(-1)" aria-label="Not funny (left arrow)"><i class="fa-solid fa-xmark"></i></button>
+                       <button class="swipe-action undo" onclick="rewindSwipe()" aria-label="Undo last vote (U)" ${swipeHistory.length ? '' : 'disabled'}><i class="fa-solid fa-rotate-left"></i></button>
+                       <button class="swipe-action like" onclick="handleSwipeChoice(1)" aria-label="Funny (right arrow)"><i class="fa-solid fa-heart"></i></button>
                    </div>
                </div>`;
 
-           bindSwipeGestures(`swipe-card-${item.id}`);
+           bindSwipeGestures('swipe-card');
        }
 
-       function setupSearch(container) {
-           const searchInput = document.getElementById('search-input');
-           const newSearch = searchInput.cloneNode(true);
-           searchInput.parentNode.replaceChild(newSearch, searchInput);
-           newSearch.addEventListener('input', (e) => {
-               currentSearchTerm = e.target.value.toLowerCase();
+       function setupSearch() {
+           const input = document.getElementById('search-input');
+           if (!input || input.dataset.bound) return;
+           input.dataset.bound = '1';
+           input.addEventListener('input', (e) => {
+               const nextTerm = e.target.value.trim().toLowerCase();
+               if (nextTerm === currentSearchTerm) return;
+               currentSearchTerm = nextTerm;
                resetGridPagination();
-               swipeIndex = 0;
-               swipeHistory = [];
-               if (!currentSearchTerm) saveSwipeProgress();
+               if (currentSearchTerm) {
+                   swipeIndex = 0;
+                   swipeHistory = [];
+               } else {
+                   SERVER_SEARCH_RESULTS = null;
+                   restoreSwipeProgress();
+               }
+               if (currentView !== 'grid' && currentView !== 'swipe') {
+                   currentView = 'grid';
+                   updateSideTabs();
+               }
                if (SEARCH_DEBOUNCE_TIMER) clearTimeout(SEARCH_DEBOUNCE_TIMER);
                SEARCH_DEBOUNCE_TIMER = setTimeout(() => {
-                   runServerSearch(currentSearchTerm, container).catch(() => {});
-               }, 220);
-               renderCurrentView(container);
+                   runServerSearch(currentSearchTerm).catch(() => {});
+               }, 300);
+               renderCurrentView();
+           });
+           input.addEventListener('keydown', (e) => {
+               if (e.key === 'Escape') {
+                   clearSearch();
+                   input.blur();
+               }
            });
        }
 
        async function handleSwipeChoice(voteValue) {
+           if (SWIPE_BUSY) return;
            if (!ensureAuthenticated('vote on captions')) return;
-           const memes = getFilteredMemes();
-           if (!memes.length || swipeIndex >= memes.length) return;
-           const currentMeme = memes[swipeIndex];
-           swipeHistory.push(swipeIndex);
-           showSwipeFeedback(voteValue);
-           handleVote(currentMeme.id, voteValue, true, true).catch(console.error);
-           await new Promise(resolve => setTimeout(resolve, 140));
-           swipeIndex = swipeIndex + 1;
-           saveSwipeProgress();
-           renderCurrentView();
+           const card = document.getElementById('swipe-card');
+           // Vote on the caption that is actually on screen. A background refresh can change
+           // the deck order, so the index alone is not a reliable way to find it.
+           const captionId = card ? card.dataset.captionId : null;
+           if (!captionId) return;
+           SWIPE_BUSY = true;
+           try {
+               swipeHistory.push(swipeIndex);
+               showSwipeFeedback(voteValue);
+               handleVote(captionId, voteValue, true, true).catch(console.error);
+               await new Promise(resolve => setTimeout(resolve, 220));
+               swipeIndex += 1;
+               saveSwipeProgress();
+               renderCurrentView();
+           } finally {
+               SWIPE_BUSY = false;
+           }
        }
 
        function showSwipeFeedback(voteValue) {
-           const card = document.querySelector('.swipe-card');
+           const card = document.getElementById('swipe-card');
            if (!card) return;
+           card.style.transform = '';
            card.classList.remove('choice-like', 'choice-dislike');
            card.classList.add(voteValue === 1 ? 'choice-like' : 'choice-dislike');
        }
@@ -2736,10 +3195,19 @@
            if (!card) return;
            let lastTouchAt = 0;
            let startX = null;
+           let startY = null;
+           let dragging = false;
+
+           const resetDrag = () => {
+               dragging = false;
+               card.classList.remove('dragging', 'leaning-like', 'leaning-nope');
+               card.style.transform = '';
+           };
 
            card.addEventListener('click', (event) => {
-               // Ignore synthetic click fired after touchend.
-               if (Date.now() - lastTouchAt < 350) return;
+               // Ignore the synthetic click that follows a touch.
+               if (Date.now() - lastTouchAt < 450) return;
+               if (event.target.closest('button, a')) return;
                const rect = card.getBoundingClientRect();
                const isRight = (event.clientX - rect.left) > (rect.width / 2);
                handleSwipeChoice(isRight ? 1 : -1);
@@ -2747,20 +3215,47 @@
 
            card.addEventListener('touchstart', (e) => {
                startX = e.changedTouches[0].clientX;
+               startY = e.changedTouches[0].clientY;
+               dragging = false;
            }, { passive: true });
+
+           card.addEventListener('touchmove', (e) => {
+               if (startX == null) return;
+               const dx = e.changedTouches[0].clientX - startX;
+               const dy = e.changedTouches[0].clientY - startY;
+               if (!dragging && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) dragging = true;
+               if (!dragging) return;
+               card.classList.add('dragging');
+               card.classList.toggle('leaning-like', dx > 30);
+               card.classList.toggle('leaning-nope', dx < -30);
+               card.style.transform = `translateX(${dx}px) rotate(${dx / 24}deg)`;
+           }, { passive: true });
+
+           card.addEventListener('touchcancel', () => {
+               startX = null;
+               resetDrag();
+           }, { passive: true });
+
            card.addEventListener('touchend', (e) => {
                if (startX == null) return;
                lastTouchAt = Date.now();
                const endX = e.changedTouches[0].clientX;
+               const endY = e.changedTouches[0].clientY;
                const deltaX = endX - startX;
+               const deltaY = endY - startY;
+               const wasDragging = dragging;
                startX = null;
-               if (Math.abs(deltaX) >= 40) {
-                   handleSwipeChoice(deltaX > 0 ? 1 : -1);
+               startY = null;
+               resetDrag();
+               if (wasDragging || Math.abs(deltaX) >= 60) {
+                   if (Math.abs(deltaX) >= 60) handleSwipeChoice(deltaX > 0 ? 1 : -1);
                    return;
                }
+               // Anything else that moved was a scroll, not a tap: never vote on it.
+               if (Math.abs(deltaX) > 10 || Math.abs(deltaY) > 10) return;
+               if (e.target.closest('button, a')) return;
                const rect = card.getBoundingClientRect();
-               const touchX = endX - rect.left;
-               handleSwipeChoice(touchX > (rect.width / 2) ? 1 : -1);
+               handleSwipeChoice((endX - rect.left) > (rect.width / 2) ? 1 : -1);
            }, { passive: true });
        }
 
@@ -2778,119 +3273,101 @@
            renderCurrentView();
        }
 
-       async function handleVote(captionId, newValue, suppressGridUI = false, forceSet = false) {
+       async function handleVote(captionId, newValue, _suppressGridUI = false, forceSet = false) {
+           if (!captionId) return;
            if (!ensureAuthenticated('vote on captions')) return;
            const voteKey = `${CURRENT_USER_ID}:${captionId}`;
            const nowMs = Date.now();
-           if (VOTE_COOLDOWNS[voteKey] && (nowMs - VOTE_COOLDOWNS[voteKey] < VOTE_COOLDOWN_MS)) {
-               return;
-           }
+           if (VOTE_COOLDOWNS[voteKey] && (nowMs - VOTE_COOLDOWNS[voteKey] < VOTE_COOLDOWN_MS)) return;
            VOTE_COOLDOWNS[voteKey] = nowMs;
 
+           const previous = { ...(voteStats[captionId] || { total: 0, myVote: 0 }) };
+           const nextVoteValue = forceSet ? newValue : (previous.myVote === newValue ? 0 : newValue);
+           if (forceSet && previous.myVote === nextVoteValue) return;
+
+           voteStats[captionId] = {
+               total: previous.total + (nextVoteValue - previous.myVote),
+               myVote: nextVoteValue
+           };
+           PENDING_VOTES[captionId] = { value: nextVoteValue, at: nowMs };
+           paintVoteState(captionId, true);
+
            try {
-               const client = getClient();
-              
-               if (!voteStats[captionId]) voteStats[captionId] = { total: 0, myVote: 0 };
-               const currentVoteValue = voteStats[captionId].myVote;
-
-               const countSpan = document.getElementById(`count-${captionId}`);
-               let currentTotal = countSpan ? (parseInt(countSpan.innerText) || 0) : voteStats[captionId].total;
-
-               let nextVoteValue = 0;
-               if (forceSet) {
-                   nextVoteValue = newValue;
-                   currentTotal = currentTotal + (newValue - currentVoteValue);
-                   if (!suppressGridUI) updateUIColors(captionId, newValue);
-               } else if (currentVoteValue === newValue) {
-                   if (!suppressGridUI) updateUIColors(captionId, 0);
-                   currentTotal = currentTotal - newValue;
-                   nextVoteValue = 0;
-               } else if (currentVoteValue === 0) {
-                   if (!suppressGridUI) updateUIColors(captionId, newValue);
-                   currentTotal = currentTotal + newValue;
-                   nextVoteValue = newValue;
-               } else {
-                   if (!suppressGridUI) updateUIColors(captionId, newValue);
-                   currentTotal = currentTotal + (newValue * 2);
-                   nextVoteValue = newValue;
-               }
-
-               if (countSpan) countSpan.innerText = currentTotal;
-
-               const localVotes = JSON.parse(localStorage.getItem('my_votes_v1') || '{}');
-               if (nextVoteValue === 0) delete localVotes[captionId];
-               else localVotes[captionId] = nextVoteValue;
-               localStorage.setItem('my_votes_v1', JSON.stringify(localVotes));
-
-               voteStats[captionId].myVote = nextVoteValue;
-               voteStats[captionId].total = currentTotal;
-
-               const { data: existingVote, error: existingVoteError } = await client
-                   .from('caption_votes')
-                   .select('profile_id')
-                   .eq('profile_id', CURRENT_USER_ID)
-                   .eq('caption_id', captionId)
-                   .maybeSingle();
-
-               if (existingVoteError) throw existingVoteError;
-
-               if (existingVote) {
-                   const { error: updateVoteError } = await client
-                       .from('caption_votes')
-                       .update({
-                           vote_value: nextVoteValue,
-                           ...buildAuditUpdateFields(CURRENT_USER_ID)
-                       })
-                       .eq('profile_id', CURRENT_USER_ID)
-                       .eq('caption_id', captionId);
-                   if (updateVoteError) throw updateVoteError;
-               } else {
-                   const { error: insertVoteError } = await client
-                       .from('caption_votes')
-                       .insert({
-                           profile_id: CURRENT_USER_ID,
-                           caption_id: captionId,
-                           vote_value: nextVoteValue,
-                           ...buildAuditInsertFields(CURRENT_USER_ID)
-                       });
-                   if (insertVoteError) throw insertVoteError;
-               }
-
-               if (nextVoteValue === 1) showToast('Upvote saved', 'success');
-               else if (nextVoteValue === -1) showToast('Downvote saved', 'success');
-               else showToast('Vote removed', 'info');
-
+               await persistVote(captionId, nextVoteValue);
            } catch (err) {
-               console.error(err);
-               showToast('Vote could not be saved', 'error');
+               console.error('[Vote] save failed', err);
+               delete PENDING_VOTES[captionId];
+               voteStats[captionId] = previous;
+               paintVoteState(captionId);
+               showToast('Your vote could not be saved. Please try again.', 'error');
            }
        }
 
-       function updateUIColors(captionId, value) {
-           const card = document.getElementById(`card-${captionId}`);
-           if (!card) return;
-           const upBtn = card.querySelector('.up-btn');
-           const downBtn = card.querySelector('.down-btn');
-          
-           if (upBtn) upBtn.classList.remove('active', 'up');
-           if (downBtn) downBtn.classList.remove('active', 'down');
+       async function persistVote(captionId, value) {
+           const client = getClient();
+           const { data: existingRows, error: existingVoteError } = await client
+               .from('caption_votes')
+               .select('caption_id')
+               .eq('profile_id', CURRENT_USER_ID)
+               .eq('caption_id', captionId)
+               .limit(1);
+           if (existingVoteError) throw existingVoteError;
 
-           if (value === 1 && upBtn) upBtn.classList.add('active', 'up');
-           if (value === -1 && downBtn) downBtn.classList.add('active', 'down');
+           if (existingRows && existingRows.length) {
+               const { error } = await client
+                   .from('caption_votes')
+                   .update({
+                       vote_value: value,
+                       ...buildAuditUpdateFields(CURRENT_USER_ID)
+                   })
+                   .eq('profile_id', CURRENT_USER_ID)
+                   .eq('caption_id', captionId);
+               if (error) throw error;
+               return;
+           }
+           if (value === 0) return;
+           const { error } = await client
+               .from('caption_votes')
+               .insert({
+                   profile_id: CURRENT_USER_ID,
+                   caption_id: captionId,
+                   vote_value: value,
+                   ...buildAuditInsertFields(CURRENT_USER_ID)
+               });
+           if (error) throw error;
+       }
+
+       function updateUIColors(captionId) {
+           paintVoteState(captionId);
        }
 
        window.addEventListener('resize', applyClientMode, { passive: true });
        window.addEventListener('orientationchange', applyClientMode, { passive: true });
+       document.addEventListener('keydown', handleGlobalKeydown);
+       document.addEventListener('click', (event) => {
+           if (!event.target.closest('.user-menu')) closeUserMenu();
+       });
+       document.getElementById('content-view').addEventListener('click', handleDelegatedClick);
+       document.getElementById('rail').addEventListener('click', handleDelegatedClick);
+       const footerYear = document.getElementById('footer-year');
+       if (footerYear) footerYear.textContent = String(new Date().getFullYear());
        loadBrokenImageKeys();
-       initHomeAnimations();
+       applyClientMode();
+       setupSearch();
+       updateSideTabs();
+       renderTopbarAuth();
+       renderRail();
        renderApp().catch((err) => {
-           const msg = String(err && err.message ? err.message : err);
-           console.error('[App] renderApp fatal:', msg);
+           console.error('[App] renderApp fatal:', err);
            const container = document.getElementById('content-view');
            if (container) {
-               container.innerHTML = `<p style="text-align:center;color:#ffb4d9;">App failed to initialize: ${escapeHtml(msg)}</p>`;
+               container.innerHTML = renderEmptyState(
+                   'Something went wrong',
+                   "The app couldn't start. Please refresh the page.",
+                   `<button class="btn btn-primary" onclick="location.reload()"><i class="fa-solid fa-rotate"></i> Reload</button>`,
+                   'fa-solid fa-triangle-exclamation'
+               );
            }
-           logMsg(`App init failed: ${msg}`, 'red');
        });
    </script>
 </body>
